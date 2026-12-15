@@ -1,0 +1,220 @@
+import { useLayoutEffect } from 'react'
+import { useReducedMotion } from './preference'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
+export { ScrollTrigger }
+
+let scroll: Lenis | undefined
+
+export function goTo(target: number | HTMLElement) {
+  if (!scroll) {
+    window.scrollTo(0, typeof target === 'number' ? target : target.offsetTop)
+    return
+  }
+  scroll.scrollTo(target, { duration: 1.05, easing: (t) => 1 - (1 - t) ** 4, force: true })
+}
+
+function anchorClick(event: MouseEvent) {
+  if (
+    event.defaultPrevented ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  )
+    return
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+  if (!link) return
+  const destination = document.getElementById(link.hash.slice(1))
+  if (!destination) return
+  event.preventDefault()
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+  destination.tabIndex = -1
+  destination.focus({ preventScroll: true })
+  goTo(destination)
+}
+
+function storytelling() {
+  const scrub = (trigger: string | Element, start = 'top bottom', end = 'bottom top') => ({
+    trigger,
+    start,
+    end,
+    scrub: true,
+  })
+  gsap.from('.intro > *', {
+    y: 16,
+    opacity: 0,
+    duration: 0.65,
+    stagger: 0.09,
+    ease: 'power3.out',
+    clearProps: 'opacity,transform',
+  })
+  gsap.to('.landscape', {
+    scale: 1.14,
+    yPercent: 17,
+    ease: 'none',
+    scrollTrigger: scrub('.hero', 'top top'),
+  })
+  gsap.to('.intro', {
+    '--shift': '-100px',
+    opacity: 0,
+    scrollTrigger: scrub('.hero', 'top top', '60% top'),
+  })
+  gsap.to('.flight', {
+    xPercent: 95,
+    yPercent: -140,
+    rotation: -28,
+    scrollTrigger: scrub('.hero', 'top top', '75% top'),
+  })
+  gsap.from('.snapshot figure', {
+    rotation: -12,
+    y: 80,
+    scrollTrigger: scrub('.about', 'top 90%', 'top 15%'),
+  })
+  gsap.fromTo(
+    '.desk',
+    { scale: 1.2, yPercent: -6 },
+    { scale: 1.08, yPercent: 3, ease: 'none', scrollTrigger: scrub('.about') },
+  )
+  document.querySelectorAll('.thought').forEach((p) => {
+    gsap.from(p.children, {
+      opacity: 0.26,
+      stagger: 0.1,
+      ease: 'none',
+      scrollTrigger: scrub(p, 'top 90%', 'bottom 70%'),
+    })
+  })
+  document.querySelectorAll('h2').forEach((heading) => {
+    gsap.from(heading, {
+      clipPath: 'inset(0% 0% 100% 0%)',
+      y: 25,
+      ease: 'none',
+      scrollTrigger: scrub(heading, 'top 99%', 'top 78%'),
+    })
+  })
+  gsap.to('.day', {
+    backgroundColor: '#e1f0f3',
+    scrollTrigger: scrub('.skills', 'top bottom', 'top 10%'),
+  })
+  gsap.from('.system', {
+    scale: 0.74,
+    opacity: 0,
+    scrollTrigger: scrub('.skills', 'top 85%', 'top 20%'),
+  })
+  gsap.from('.skill-list button', {
+    x: -25,
+    opacity: 0,
+    stagger: 0.16,
+    scrollTrigger: scrub('.skill-list', 'top 96%', 'bottom 91%'),
+  })
+  gsap.from('.screen', {
+    clipPath: 'inset(0 9% 0 9%)',
+    scrollTrigger: scrub('.projects', 'top 75%', 'top top'),
+  })
+  gsap.fromTo(
+    '.rail img',
+    { scale: 1.25, xPercent: 7 },
+    { scale: 1.15, xPercent: -6, ease: 'none', scrollTrigger: scrub('.journey') },
+  )
+  gsap.to('.path', {
+    '--distance': '100%',
+    ease: 'none',
+    scrollTrigger: scrub('.path', 'top 66%', 'bottom 52%'),
+  })
+  document.querySelectorAll('.path li').forEach((point) => {
+    gsap.from(point.querySelector('.station'), {
+      x: 16,
+      opacity: 0.24,
+      scrollTrigger: scrub(point, 'top 86%', 'top 54%'),
+    })
+    gsap.from(point.querySelector('.pin'), {
+      scale: 0.55,
+      rotation: -90,
+      scrollTrigger: scrub(point, 'top 85%', 'top 64%'),
+    })
+  })
+  gsap.from('.night', {
+    scale: 1.15,
+    ease: 'none',
+    scrollTrigger: scrub('.contact', 'top bottom', 'bottom bottom'),
+  })
+  gsap.from('.invitation > :not(h2)', {
+    y: 36,
+    opacity: 0,
+    stagger: 0.15,
+    scrollTrigger: scrub('.contact', 'top 75%', 'bottom bottom'),
+  })
+}
+
+function cursorEffects() {
+  const cursor = document.querySelector('.view-cursor')!
+  const x = gsap.quickTo(cursor, 'x', { duration: 0.21, ease: 'power3' })
+  const y = gsap.quickTo(cursor, 'y', { duration: 0.21, ease: 'power3' })
+  const track = (e: PointerEvent) => {
+    x(e.clientX)
+    y(e.clientY)
+    cursor.classList.toggle('show', Boolean((e.target as Element).closest('.cover .crop')))
+  }
+  document.addEventListener('pointermove', track)
+  const cleanup = Array.from(document.querySelectorAll<HTMLElement>('.magnetic'), (button) => {
+    const moveX = gsap.quickTo(button, 'x', { duration: 0.4 })
+    const moveY = gsap.quickTo(button, 'y', { duration: 0.4 })
+    function magnet(e: PointerEvent) {
+      const rect = button.getBoundingClientRect()
+      moveX((e.clientX - rect.left - rect.width / 2) * 0.13)
+      moveY((e.clientY - rect.top - rect.height / 2) * 0.22)
+    }
+    function reset() {
+      moveX(0)
+      moveY(0)
+    }
+    button.addEventListener('pointermove', magnet)
+    button.addEventListener('pointerleave', reset)
+    return () => {
+      button.removeEventListener('pointermove', magnet)
+      button.removeEventListener('pointerleave', reset)
+    }
+  })
+  return () => {
+    document.removeEventListener('pointermove', track)
+    cleanup.forEach((fn) => fn())
+  }
+}
+
+export function useStory() {
+  const reduced = useReducedMotion()
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.to('.progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: true },
+      })
+      if (!reduced) storytelling()
+    })
+    const desktop = gsap.matchMedia()
+    if (!reduced) {
+      desktop.add('(pointer:fine)', cursorEffects)
+      scroll = new Lenis({ lerp: 0.13, prevent: () => !!document.querySelector('dialog[open]') })
+      scroll.on('scroll', ScrollTrigger.update)
+      document.addEventListener('click', anchorClick)
+    }
+    const tick = (time: number) => scroll?.raf(time * 1000)
+    gsap.ticker.add(tick)
+    const refresh = () => ScrollTrigger.refresh()
+    document.fonts.ready.then(refresh)
+    return () => {
+      document.removeEventListener('click', anchorClick)
+      gsap.ticker.remove(tick)
+      scroll?.destroy()
+      scroll = undefined
+      desktop.revert()
+      ctx.revert()
+    }
+  }, [reduced])
+  return reduced
+}

@@ -1,0 +1,174 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { profile } from './profile'
+import { useAmbience } from './useAmbience'
+import { Breeze, Plane, Sun } from './Design'
+
+const links = ['About', 'Skills', 'Projects', 'Journey']
+
+export function Navigation() {
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('home')
+  const [away, setAway] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const sections = document.querySelectorAll('main > section[id]')
+    const update = () => {
+      let current = 'home'
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= innerHeight * 0.36) current = section.id
+      })
+      setActive(current)
+      setAway(scrollY > 65)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  function close() {
+    setOpen(false)
+  }
+  return (
+    <header
+      data-section={active}
+      className={`mast ${away || open ? 'solid' : ''}`}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          close()
+          trigger.current?.focus()
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) close()
+      }}
+    >
+      <div className="progress" />
+      <div className="mast-inner flex items-center justify-between">
+        <a
+          className="brand inline-flex items-center"
+          href="#home"
+          onClick={close}
+          aria-label={profile.name + ' home'}
+        >
+          <Sun />
+          {profile.name}
+        </a>
+        <nav aria-label="Main" className="desktop-nav">
+          {links.map((link) => (
+            <a
+              key={link}
+              href={'#' + link.toLowerCase()}
+              aria-current={active === link.toLowerCase() ? 'location' : undefined}
+            >
+              {link}
+            </a>
+          ))}
+        </nav>
+        <div className="flex gap-4 items-center">
+          <a className="pill magnetic" href="#contact" onClick={close}>
+            Get in touch <ArrowUpRight size={18} />
+          </a>
+          <button
+            ref={trigger}
+            className="menu-toggle"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            key="menu"
+            id="mobile-nav"
+            aria-label="Mobile"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {links.map((link) => (
+              <a key={link} href={'#' + link.toLowerCase()} onClick={close}>
+                {link}
+                <ArrowUpRight />
+              </a>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  )
+}
+
+export function Sound() {
+  const { available, playing, toggle } = useAmbience()
+  if (!available) return null
+  return (
+    <button
+      className={`audio flex items-center gap-2.5 ${playing ? 'playing' : ''}`}
+      aria-pressed={playing}
+      onClick={toggle}
+      aria-label={playing ? 'Sound on' : 'Sound off'}
+    >
+      <span className="waves flex items-center" aria-hidden="true">
+        {[6, 13, 20, 11, 16, 7].map((height, i) => (
+          <i key={height} style={{ height, animationDelay: -i * 0.14 + 's' }} />
+        ))}
+      </span>
+      <span>Sound {playing ? 'on' : 'off'}</span>
+    </button>
+  )
+}
+
+export function Hero() {
+  return (
+    <section className="hero" id="home" aria-label="Introduction">
+      <picture className="landscape">
+        <source media="(aspect-ratio < 1/1)" srcSet="./images/portrait.webp" />
+        <img src="./images/meadow.webp" alt="" fetchPriority="high" />
+      </picture>
+      <Breeze />
+      <div className="intro">
+        <div className="hello script">
+          Hey, I’m
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 43 40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.3"
+            strokeLinecap="round"
+          >
+            <path d="M5 20Q7 12 7 5M14 24L26 10M20 33L37 28" />
+          </svg>
+        </div>
+        <h1>
+          <span style={{ marginRight: '.022em' }}>{profile.name[0]}</span>
+          {profile.name.slice(1)}.
+        </h1>
+        <p>
+          A <strong>Computer Science Engineering</strong> student
+          <br className="wide-break" /> and developer building thoughtful digital
+          <br className="wide-break" /> experiences for the web.
+        </p>
+        <a className="pill explore magnetic" href="#projects">
+          View projects <ArrowDown size={19} strokeWidth={2.1} />
+        </a>
+      </div>
+      <Plane />
+      <div className="controls flex justify-between items-center">
+        <a href="#about" className="scroll-more inline-flex items-center gap-3">
+          <span className="grid place-items-center rounded-full">
+            <ArrowDown size={19} />
+          </span>
+          Scroll to explore
+        </a>
+      </div>
+    </section>
+  )
+}

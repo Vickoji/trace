@@ -1,0 +1,583 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+@font-face {
+  font-family: DM;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Caveat;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  --ink: #0d2031;
+  --paper: #faf8ee;
+  --gold: #ffcb60;
+  --gutter: 5.25vw;
+  --edge: 8.4vw;
+  --bar: 74px;
+  font-family: DM, Arial, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+button {
+  text-align: inherit;
+}
+:focus-visible {
+  outline: 3px solid #e57c21;
+  outline-offset: 4px;
+}
+section:focus {
+  outline: none;
+}
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+.skip {
+  position: fixed;
+  left: 15px;
+  top: -6rem;
+  padding: 1rem;
+  background: white;
+  z-index: 100;
+}
+.skip:focus-visible {
+  top: 15px;
+}
+.script {
+  font-family: Caveat, cursive;
+  font-weight: 550;
+  line-height: 1;
+}
+.mast {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+.mast-inner {
+  margin: auto;
+  padding: 0 var(--gutter);
+  height: clamp(85px, 12svh, 121px);
+  transition: height 0.35s;
+}
+.mast.solid {
+  background: #fbfaf3f5;
+  box-shadow: 0 1px #10233318;
+}
+.solid .mast-inner {
+  height: var(--bar);
+}
+.progress {
+  position: absolute;
+  inset: 0 0 auto;
+  background: #e79c32;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.brand {
+  font-size: clamp(23px, 1.75vw, 32px);
+  font-weight: 790;
+  letter-spacing: -0.055em;
+  gap: 0.38em;
+  line-height: 1;
+}
+.brand svg {
+  width: 1.35em;
+  transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.22, 1);
+}
+.brand:hover svg {
+  transform: rotate(120deg);
+}
+.desktop-nav {
+  display: flex;
+  gap: clamp(28px, 3.1vw, 65px);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.desktop-nav a {
+  font-size: clamp(15px, 1.11vw, 19px);
+  font-weight: 570;
+  padding: 10px 0;
+  letter-spacing: -0.02em;
+  position: relative;
+}
+.desktop-nav a::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  pointer-events: none;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+.desktop-nav a:hover::after,
+.desktop-nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+.pill {
+  background: var(--ink);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  justify-content: center;
+  border-radius: 100px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  font-size: clamp(14px, 1.07vw, 19px);
+  padding: 0 1.48em;
+  height: 3.15em;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.pill svg {
+  width: 1.3em;
+  height: 1.3em;
+  transition: transform 0.3s;
+}
+.pill:hover {
+  background: #234963;
+}
+.pill:hover svg {
+  transform: translate(2px, -2px);
+}
+.menu-toggle,
+#mobile-nav {
+  display: none;
+}
+.hero {
+  height: 100svh;
+  min-height: 560px;
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  background: #aadcfa;
+}
+.landscape,
+.landscape img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 61% 55%;
+}
+.landscape {
+  z-index: -2;
+  transform-origin: 73% 45%;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(6, 24, 23, 0.58), transparent 15%),
+    radial-gradient(ellipse at 15% 36%, #e6f6ff4d, transparent 52%);
+  z-index: -1;
+}
+.intro {
+  position: absolute;
+  left: var(--edge);
+  top: 46%;
+  --shift: 0px;
+  transform: translateY(calc(-50% + var(--shift)));
+}
+.hello {
+  position: relative;
+  display: table;
+  transform: rotate(-6deg);
+  font-size: clamp(36px, min(3.7vw, 6.1svh), 84px);
+  letter-spacing: -0.04em;
+  margin: 0 0 0.16em 0.04em;
+}
+.hello svg {
+  width: 0.66em;
+  position: absolute;
+  left: 105%;
+  top: 0.07em;
+}
+h1 {
+  font-weight: 750;
+  font-size: clamp(98px, min(11.3vw, 19svh), 276px);
+  letter-spacing: -0.069em;
+  line-height: 0.99;
+  margin: 0 0 0.135em -0.043em;
+}
+.intro p {
+  font-size: clamp(17px, min(1.49vw, 2.4svh), 30px);
+  line-height: 1.48;
+  letter-spacing: -0.025em;
+  font-weight: 440;
+}
+.intro strong {
+  font-weight: 690;
+}
+.explore {
+  margin-top: clamp(22px, 3.55svh, 50px);
+  font-size: clamp(15px, min(1.15vw, 2svh), 22px);
+  padding: 0 1.56em;
+  gap: 1.22em;
+  height: 3.36em;
+}
+.explore:hover svg {
+  transform: translateY(3px);
+}
+.controls,
+.audio {
+  position: absolute;
+  bottom: max(4.45svh, 24px);
+  height: 44px;
+  font-size: clamp(14px, 1.02vw, 19px);
+  font-weight: 560;
+  color: #fff;
+  text-shadow: 0 1px 5px #142e1e;
+}
+.controls {
+  left: var(--gutter);
+}
+.scroll-more span {
+  border: 1px solid #ffffffb5;
+  width: 2.8em;
+  height: 2.8em;
+  transition: background 0.3s;
+  background: #0d203130;
+}
+.scroll-more:hover span {
+  background: var(--ink);
+}
+.scroll-more svg {
+  animation: bob 2s ease-in-out infinite;
+}
+.audio {
+  right: var(--gutter);
+  border: 1px solid #ffffff75;
+  background: #0d201b4f;
+  backdrop-filter: blur(8px);
+  border-radius: 30px;
+  padding: 0 1.23em;
+  transition: background 0.3s;
+}
+.audio:hover {
+  background: #0d2031cc;
+}
+.audio.playing {
+  position: fixed;
+  z-index: 10;
+  background: var(--ink);
+}
+.waves {
+  gap: 2px;
+}
+.waves i {
+  width: 2px;
+  border-radius: 3px;
+  background: white;
+}
+.playing .waves i {
+  animation: pulse 0.64s infinite alternate ease-in-out;
+}
+@keyframes pulse {
+  0% {
+    transform: scaleY(0.4);
+  }
+  100% {
+    transform: scaleY(1.2);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(3px);
+  }
+}
+.flight {
+  position: absolute;
+  width: 17vw;
+  top: 32%;
+  left: 44%;
+  transform: rotate(-7deg);
+  color: #112a3a;
+}
+.trail {
+  width: 100%;
+  opacity: 0.78;
+}
+.plane {
+  position: absolute;
+  width: 30%;
+  left: 84%;
+  top: 2%;
+  min-width: 44px;
+}
+.plane svg {
+  width: 100%;
+  filter: drop-shadow(0 4px 3px #2a719026);
+  animation: float 5.5s infinite ease-in-out;
+  transition: scale 0.3s;
+}
+.plane:hover svg {
+  scale: 1.18;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: translate(3px, -8px) rotate(-4deg);
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .landscape img {
+    object-position: 50% 43%;
+  }
+  .intro {
+    top: 47%;
+  }
+  .flight {
+    left: 41%;
+  }
+}
+@media (max-width: 1000px) {
+  :root {
+    --edge: 6.5vw;
+  }
+  .desktop-nav {
+    gap: 22px;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --bar: 64px;
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .mast-inner {
+    height: 81px;
+  }
+  .mast .pill {
+    font-size: 13px;
+    gap: 0.65em;
+    height: 40px;
+    padding: 0 1.15em;
+  }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 44px;
+    margin: 0 -9px;
+  }
+  #mobile-nav {
+    display: grid;
+    padding: 10px var(--gutter) 32px;
+  }
+  #mobile-nav a {
+    font-size: 26px;
+    letter-spacing: -0.04em;
+    font-weight: 570;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid #0d20312b;
+  }
+}
+@media (aspect-ratio < 1/1) {
+  .landscape img {
+    object-position: 50% 80%;
+  }
+  .intro {
+    top: 16%;
+    transform: translateY(var(--shift));
+  }
+  .intro p {
+    font-size: clamp(16px, 3.95vw, 22px);
+  }
+  .flight {
+    width: 28vw;
+    top: 35%;
+    left: 54%;
+  }
+  .hello {
+    font-size: clamp(34px, 6vw, 53px);
+  }
+  h1 {
+    font-size: min(21.4vw, 13.3svh);
+  }
+  .explore {
+    margin-top: 2.8svh;
+  }
+}
+@media (min-aspect-ratio: 3/5) and (aspect-ratio < 1/1) {
+  .landscape img {
+    height: 122%;
+    top: auto;
+    object-position: 50% 90%;
+  }
+  .intro {
+    top: 14%;
+  }
+  .flight {
+    left: 60%;
+    width: 19vw;
+    top: 26%;
+  }
+  .intro p {
+    font-size: min(3vw, 2.3svh);
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  :root {
+    --edge: 7vw;
+    --gutter: 6vw;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .mast-inner {
+    height: 74px;
+  }
+  .intro {
+    top: max(87px, 14svh);
+  }
+  h1 {
+    font-size: min(24vw, 13.7svh);
+    margin: 0.055em 0 0.18em -0.04em;
+  }
+  .hello {
+    font-size: min(8.6vw, 5.1svh);
+  }
+  .wide-break {
+    display: none;
+  }
+  .intro p {
+    font-size: clamp(15px, 4.1vw, 19px);
+    max-width: 20em;
+    width: 83vw;
+  }
+  .explore {
+    font-size: 14px;
+    height: 3.2em;
+  }
+  .flight {
+    width: 22vw;
+    top: 15%;
+    left: 57%;
+    transform: rotate(3deg);
+  }
+  .plane {
+    width: 47%;
+    left: 78%;
+    top: -22%;
+  }
+  .controls,
+  .audio {
+    bottom: max(22px, env(safe-area-inset-bottom));
+    font-size: 13px;
+    height: 40px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  .intro {
+    top: 80px;
+  }
+  .intro p {
+    max-width: 87vw;
+    font-size: 15px;
+  }
+  .flight {
+    top: 15%;
+  }
+  .landscape img {
+    height: 110%;
+    object-position: 53% 78%;
+  }
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  .hero {
+    min-height: 500px;
+  }
+  .mast-inner {
+    height: 68px;
+  }
+  .intro {
+    top: 46%;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+  .hello {
+    font-size: 30px;
+  }
+  h1 {
+    font-size: 80px;
+  }
+  .explore {
+    margin-top: 15px;
+    height: 40px;
+    font-size: 14px;
+  }
+  .controls,
+  .audio {
+    bottom: 15px;
+  }
+  .flight {
+    left: 47%;
+    width: 14vw;
+  }
+}
+@media (min-aspect-ratio: 3/5) and (aspect-ratio < 1/1) {
+  .landscape img {
+    object-position: 50% 75%;
+  }
+  .intro p {
+    font-size: clamp(15px, 2.9vw, 2.2svh);
+    max-width: 19.75em;
+  }
+}
+@media (min-width: 470px) and (max-width: 600px) and (orientation: portrait) {
+  .flight {
+    left: 58%;
+    width: 17vw;
+    top: 14%;
+  }
+}
+@media (max-width: 355px) {
+  .controls,
+  .audio {
+    font-size: 12px;
+  }
+  .scroll-more {
+    gap: 7px;
+  }
+  .audio {
+    padding: 0 0.94em;
+  }
+}

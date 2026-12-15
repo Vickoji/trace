@@ -1,0 +1,148 @@
+import { test, expect, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+const errors: string[] = []
+test.beforeEach(async ({ page }) => {
+  errors.length = 0
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+})
+test.afterEach(() => expect(errors).toEqual([]))
+
+async function checkChapter(page: Page, name: string) {
+  await expect(page).toHaveURL(new RegExp('#' + name + '$'))
+  await expect
+    .poll(() =>
+      page.locator('#' + name).evaluate((element) => Math.abs(element.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(3)
+  await expect(page.locator('html')).not.toHaveClass(/lenis-smooth/)
+}
+
+test('intro, sound, chapters, gallery controls, keyboard focus and return', async ({ page }) => {
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Launch paper airplane').click()
+  await expect
+    .poll(() => button('Launch paper airplane').evaluate((el) => el.getAnimations().length))
+    .toBe(1)
+  const sound = page.getByRole('button', { name: /^Sound (on|off)$/ })
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  await page.getByText('Scroll to explore').click()
+  await checkChapter(page, 'about')
+  await page.getByRole('link', { name: 'Skills' }).click()
+  await checkChapter(page, 'skills')
+  for (const category of await page.locator('.skill-list button').all()) {
+    await category.click()
+    await expect(page.locator('.planet h3')).toHaveText(await category.innerText())
+  }
+  await page.locator('.orbit button').nth(3).click()
+  await expect(page.locator('.planet h3')).toHaveText('Databases')
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
+  await checkChapter(page, 'projects')
+  await button('Next project').focus()
+  await page.keyboard.press('Enter')
+  await expect(button('Next project')).toHaveAttribute('aria-disabled', 'true')
+  await expect(button('Next project')).toBeFocused()
+  const cover = button('This portfolio View project')
+  await cover.click()
+  await expect(page.getByRole('dialog')).toContainText('Web Audio')
+  await page.keyboard.press('Escape')
+  await expect(cover).toBeFocused()
+  await button('Previous project').click()
+  await button('ThinkTrace View project').click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/Vickoji/Thinktrace',
+  )
+  await button('Close project').click()
+  await page.getByText('Journey', { exact: true }).click()
+  await checkChapter(page, 'journey')
+  await page.getByText('Get in touch').click()
+  await checkChapter(page, 'contact')
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  await page.getByText('Back to top').click()
+  await checkChapter(page, 'home')
+  await page.getByText('View projects').click()
+  await checkChapter(page, 'projects')
+})
+
+test('touch navigation, scroll-driven gallery and motion change', async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page.locator('picture img')).toHaveJSProperty('naturalWidth', 863)
+  await page.getByRole('button', { name: 'Open navigation' }).tap()
+  await page.getByRole('navigation', { name: 'Mobile' }).getByText('Projects').tap()
+  await checkChapter(page, 'projects')
+  await page.evaluate(() => window.scrollBy(0, innerHeight))
+  await expect(page.locator('.gallery-buttons span')).toHaveText('2 / 2')
+  const cdp = await page.context().newCDPSession(page)
+  for (const [x, type] of [
+    [50, 'touchStart'],
+    [125, 'touchMove'],
+    [275, 'touchMove'],
+    [0, 'touchEnd'],
+  ] as const) {
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 410 }] : [] })
+  }
+  await expect(page.locator('.gallery-buttons span')).toHaveText('1 / 2')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.projects')).toHaveClass(/stacked/)
+  await expect(page.locator('.gallery-buttons')).toHaveCount(0)
+  await page.close()
+})
+
+test('reduced motion and accessibility', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.projects')).toHaveClass(/stacked/)
+  await expect(page.locator('.cover')).toHaveCount(2)
+  await page.keyboard.press('Tab')
+  await expect(page.getByText('Skip introduction')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await checkChapter(page, 'about')
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(
+    results.violations.map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])]),
+  ).toEqual([])
+})
+
+test('all images load with no horizontal overflow', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.images].map((img) => {
+        img.loading = 'eager'
+        return img.decode()
+      }),
+    ),
+  )
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    const intro = await page.locator('.intro').boundingBox()
+    expect(intro!.y).toBeGreaterThan(72)
+    expect(intro!.y + intro!.height).toBeLessThan(height * 0.82)
+  }
+})
