@@ -19,12 +19,16 @@
     <link rel="canonical" href="https://vickoji.github.io/trace/" />
     <meta property="og:image" content="https://vickoji.github.io/trace/images/meadow.webp" />
     <link rel="icon" href="./sun.svg" />
-    <link rel="preload" as="image" href="./images/meadow.webp" media="(min-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="./images/portrait.webp" media="(aspect-ratio < 1/1)" />
-    <style>body{color:#0b2030;background:#aadcfa;margin:0}#root:empty{min-height:100svh}</style>
-    <script type="module" crossorigin src="./assets/index-DEVyBdyQ.js"></script>
+    <script>
+      try {
+        if (localStorage.getItem('trace.scene') === 'night')
+          document.documentElement.dataset.scene = 'night'
+      } catch {}
+    </script>
+    <style>body{color:#0b2030;background:#aadcfa;margin:0}html[data-scene=night] body{color:#faf8ee;background:#061730}#root:empty{min-height:100svh}</style>
+    <script type="module" crossorigin src="./assets/index-CW4XWZVf.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Dl_DZoUm.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BKb7BR_I.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-D0XAqe24.css">
   </head>
   <body>
     <div id="root"></div>
