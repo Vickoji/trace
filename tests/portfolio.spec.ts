@@ -146,3 +146,81 @@ test('all images load with no horizontal overflow', async ({ page }) => {
     expect(intro!.y + intro!.height).toBeLessThan(height * 0.82)
   }
 })
+
+test('night artwork, persistent choice and share link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Night mode' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(toggle).toHaveAttribute('aria-busy', 'false')
+  const scene = () =>
+    page.locator('.landscape img').evaluate((el) => (el as HTMLImageElement).currentSrc)
+  await expect.poll(scene).toContain('/images/moonlight.webp')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(scene).toContain('moonlight-portrait.webp')
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.images].map((img) => {
+        img.loading = 'eager'
+        return img.decode()
+      }),
+    ),
+  )
+  await expect(page.locator('.desk')).toHaveAttribute('src', './images/studio.webp')
+  await expect(page.locator('.rail img')).toHaveAttribute('src', './images/train.webp')
+  await page.getByText('Get in touch').click()
+  await checkChapter(page, 'contact')
+  await page.getByRole('button', { name: 'Copy site link' }).click()
+  await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(
+    new URL('.', page.url()).href,
+  )
+  await page.getByText('Back to top').click()
+  await checkChapter(page, 'home')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(scene).toContain('images/portrait.webp')
+})
+
+test('project experiments and night mode accessibility on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Night mode').click()
+  await expect(button('Night mode')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.skill-list').getByText('Databases').click()
+  await expect(page.locator('.skill-example > p')).toContainText('confidence')
+  await expect(page.locator('.planet p')).toContainText('SQL')
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(
+    results.violations.map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])]),
+  ).toEqual([])
+  await button('ThinkTrace View project').click()
+  const dialog = page.getByRole('dialog')
+  const response = dialog.getByRole('status')
+  await button('9:50').click()
+  await expect(response).toContainText('9:40')
+  await button('Try again').click()
+  await expect(button('9:30')).toBeFocused()
+  await button('9:40').click()
+  await expect(response).toContainText('Correct!')
+  await button('Close project').click()
+  await button('This portfolio View project').click()
+  await expect(button('Replay')).toBeDisabled()
+  for (const note of ['C4', 'E4', 'G4', 'A4']) await button('Play ' + note).click()
+  await expect(response).toHaveText('C4 E4 G4 A4')
+  await button('Replay').click()
+  await expect(button('Stop')).toBeVisible()
+  await expect(button('Replay')).toBeVisible()
+  await button('Clear').click()
+  await expect(button('Replay')).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})

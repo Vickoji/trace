@@ -14,6 +14,8 @@ export function goTo(target: number | HTMLElement) {
     window.scrollTo(0, typeof target === 'number' ? target : target.offsetTop)
     return
   }
+  // Fonts and responsive images can change page height before Lenis' debounced resize.
+  scroll.resize()
   scroll.scrollTo(target, { duration: 1.05, easing: (t) => 1 - (1 - t) ** 4, force: true })
 }
 
@@ -97,7 +99,7 @@ function storytelling() {
     })
   })
   gsap.to('.day', {
-    backgroundColor: '#e1f0f3',
+    '--wash': '100%',
     scrollTrigger: scrub('.skills', 'top bottom', 'top 10%'),
   })
   gsap.from('.system', {

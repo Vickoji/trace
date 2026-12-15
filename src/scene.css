@@ -1,0 +1,162 @@
+.change-scene {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 3vw, 52px);
+  aspect-ratio: 1;
+  border: 1px solid #0d203140;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.change-scene svg {
+  width: 52%;
+  height: 52%;
+  stroke-width: 1.8;
+  transition: transform 0.35s;
+}
+.change-scene:hover {
+  background: #ffffff4a;
+}
+.change-scene:hover svg {
+  transform: rotate(-20deg);
+}
+.change-scene[aria-busy='true'] {
+  cursor: wait;
+}
+@media (max-width: 900px) {
+  .nav-actions {
+    gap: 9px;
+  }
+  .mast .pill {
+    font-size: 13px;
+    padding: 0 1em;
+  }
+  .desktop-nav {
+    gap: 17px;
+    left: 47%;
+  }
+}
+@media (max-width: 380px) {
+  .nav-actions {
+    gap: 5px;
+  }
+  .mast .pill svg {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: moonrise 0.75s cubic-bezier(0.52, 0.02, 0.16, 1) both;
+  }
+  @keyframes moonrise {
+    from {
+      clip-path: circle(0 at var(--origin));
+    }
+    to {
+      clip-path: circle(150vmax at var(--origin));
+    }
+  }
+}
+[data-scene='night'] {
+  color-scheme: dark;
+  .hero {
+    background: #061730;
+  }
+  .hero::before {
+    background:
+      linear-gradient(0deg, #020d219c, transparent 20%),
+      linear-gradient(90deg, #03102738, transparent 65%);
+  }
+  .hello,
+  .brand svg,
+  .chapter svg,
+  .change-scene,
+  .station .script {
+    color: var(--gold);
+  }
+  .change-scene {
+    border-color: #ffcb6099;
+    background: #07172bd9;
+  }
+  .change-scene:hover {
+    background: #223956;
+  }
+  .mast.solid {
+    background: #081b30fa;
+    box-shadow: 0 1px #ffffff1c;
+  }
+  #mobile-nav a {
+    border-color: #ffffff36;
+  }
+  .skip {
+    color: var(--ink);
+  }
+  .intro p {
+    text-shadow: 0 1px 5px #041930;
+  }
+  .pill,
+  .orbit button[aria-pressed='true'],
+  .orbit button:hover,
+  .close {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .pill:hover,
+  .close:hover {
+    background: var(--paper);
+  }
+  .trail {
+    color: #fff8dc;
+  }
+  .flight .plane svg {
+    filter: drop-shadow(0 0 8px #b2d7fa77);
+  }
+  .day {
+    --wash-start: #07172b;
+    --wash-end: #122c40;
+  }
+  .snapshot figure {
+    background: #faf5e6;
+    color: var(--ink);
+  }
+  .skills,
+  .skill-list,
+  .skill-list button,
+  .orbit,
+  .orbit::before,
+  dl {
+    border-color: #fcf8e635;
+  }
+  .orbit button:not(:hover)[aria-pressed='false'] {
+    background: #162d43;
+    border-color: #fcf8e690;
+  }
+  .planet {
+    color: var(--ink);
+    box-shadow: 0 0 50px #ffcb6018;
+  }
+  .projects {
+    background: #071628;
+  }
+  .journey {
+    background: linear-gradient(#08172b, #102a40 60%, #081c32);
+  }
+  .pin {
+    color: var(--gold);
+    background: #102a40;
+  }
+  .path::before {
+    background: linear-gradient(var(--gold) var(--distance), #ffffff39 var(--distance));
+  }
+  dialog {
+    background: #0b1e32;
+    color: var(--paper);
+  }
+}

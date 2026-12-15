@@ -12,13 +12,42 @@ export const profile = {
   ],
 }
 
-export const skills: { name: string; items: string[] }[] = [
-  { name: 'Programming Languages', items: [] },
-  { name: 'Frontend Development', items: [] },
-  { name: 'Backend Development', items: [] },
-  { name: 'Databases', items: [] },
-  { name: 'Tools and Technologies', items: [] },
-  { name: 'Problem Solving', items: [] },
+// Examples from the public projects, without inferring personal proficiency.
+export const skills = [
+  {
+    name: 'Programming Languages',
+    items: ['TypeScript', 'Python'],
+    example:
+      'TypeScript defines each project on this page. ThinkTrace uses Python to analyze reasoning data.',
+  },
+  {
+    name: 'Frontend Development',
+    items: ['React', 'Next.js'],
+    example:
+      'React keeps the gallery in sync with your scroll. Next.js powers the ThinkTrace study guide.',
+  },
+  {
+    name: 'Backend Development',
+    items: ['Supabase Auth'],
+    example: 'ThinkTrace uses email sign-in codes to give each person a private practice space.',
+  },
+  {
+    name: 'Databases',
+    items: ['SQL', 'Supabase'],
+    example: 'ThinkTrace stores answers and confidence ratings so people can revisit their reasoning.',
+  },
+  {
+    name: 'Tools and Technologies',
+    items: ['GSAP', 'Web Audio'],
+    example:
+      'GSAP moves the scenes as you scroll. Web Audio creates the breeze and birdsong in your browser.',
+  },
+  {
+    name: 'Problem Solving',
+    items: ['Testing', 'Accessibility'],
+    example:
+      'Playwright checks how this site responds to keyboard navigation, touch and reduced motion.',
+  },
 ]
 
 export type Project = {

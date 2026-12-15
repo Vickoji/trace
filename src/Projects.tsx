@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from 'lucide-react'
 import { useReducedMotion } from './preference'
 import { projects, type Project } from './profile'
+import { ProjectDemo } from './ProjectDemo'
 import { Label } from './Design'
 import { goTo, ScrollTrigger } from './motion'
 
@@ -33,9 +34,14 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
         <div className="case-content">
           <h3 id="case-title">{title(project)}</h3>
           <p>{project.description || 'Placeholder artwork. Project details will be added here.'}</p>
+          <ProjectDemo project={project} />
           <dl>
-            <dt>My contribution</dt>
-            <dd>{project.contribution || 'Role details pending'}</dd>
+            {project.contribution && (
+              <>
+                <dt>My contribution</dt>
+                <dd>{project.contribution}</dd>
+              </>
+            )}
             <dt>Technologies</dt>
             <dd>{project.technologies?.join(', ') || 'Coming soon'}</dd>
             <dt>Key features</dt>

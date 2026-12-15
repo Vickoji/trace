@@ -19,13 +19,21 @@
     <link rel="canonical" href="https://vickoji.github.io/trace/" />
     <meta property="og:image" content="https://vickoji.github.io/trace/images/meadow.webp" />
     <link rel="icon" href="/sun.svg" />
-    <link rel="preload" as="image" href="/images/meadow.webp" media="(min-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/images/portrait.webp" media="(aspect-ratio < 1/1)" />
+    <script>
+      try {
+        if (localStorage.getItem('trace.scene') === 'night')
+          document.documentElement.dataset.scene = 'night'
+      } catch {}
+    </script>
     <style>
       body {
         margin: 0;
         background: #aadcfa;
         color: #0b2030;
+      }
+      html[data-scene='night'] body {
+        background: #061730;
+        color: #faf8ee;
       }
       #root:empty {
         min-height: 100svh;

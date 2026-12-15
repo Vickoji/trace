@@ -1,5 +1,8 @@
 .day {
-  background: var(--paper);
+  --wash: 0%;
+  --wash-start: var(--paper);
+  --wash-end: #e1f0f3;
+  background: color-mix(in srgb, var(--wash-end) var(--wash), var(--wash-start));
 }
 .spread {
   display: grid;
@@ -770,4 +773,53 @@ footer a:hover {
 }
 .reel {
   touch-action: pan-y pinch-zoom;
+}
+.skills h2 {
+  font-size: clamp(46px, 5.8vw, 136px);
+}
+.skill-example > p {
+  margin: 2em auto 0;
+  max-width: 40ch;
+  min-height: 4.5em;
+  text-align: center;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+  font-size: clamp(16px, 1.25vw, 26px);
+}
+.planet p {
+  font-weight: 600;
+}
+.case-content {
+  padding: clamp(22px, 3vw, 38px);
+}
+dialog img {
+  height: clamp(135px, 28svh, 300px);
+}
+.copy-site {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  text-shadow: 0 1px 5px #07172b;
+}
+.copy-site:hover {
+  color: var(--gold);
+}
+.copy-feedback:not(:empty) {
+  position: absolute;
+  margin-top: 1em;
+  user-select: all;
+}
+@media (max-width: 740px) {
+  .skills h2 {
+    font-size: clamp(40px, 12vw, 70px);
+  }
+  .skill-example > p {
+    margin-top: 1.6em;
+  }
+  .contact-links {
+    gap: 18px;
+    font-size: 16px;
+  }
 }

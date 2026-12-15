@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Menu, MoonStar, Sun as Daylight, LoaderCircle, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { scenery, type useScene } from './scene'
 import { profile } from './profile'
 import { useAmbience } from './useAmbience'
 import { Breeze, Plane, Sun } from './Design'
 
 const links = ['About', 'Skills', 'Projects', 'Journey']
 
-export function Navigation() {
+export function Navigation({ night, loading, toggle }: ReturnType<typeof useScene>) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('home')
   const [away, setAway] = useState(false)
@@ -65,7 +66,20 @@ export function Navigation() {
             </a>
           ))}
         </nav>
-        <div className="flex gap-4 items-center">
+        <div className="nav-actions flex gap-4 items-center">
+          <button
+            className="change-scene"
+            aria-label="Night mode"
+            aria-pressed={night}
+            aria-busy={loading}
+            title={night ? 'Switch to daylight' : 'Explore at night'}
+            onClick={(event) => {
+              close()
+              void toggle(event.currentTarget)
+            }}
+          >
+            {loading ? <LoaderCircle className="animate-spin" /> : night ? <Daylight /> : <MoonStar />}
+          </button>
           <a className="pill magnetic" href="#contact" onClick={close}>
             Get in touch <ArrowUpRight size={18} />
           </a>
@@ -125,14 +139,15 @@ export function Sound() {
   )
 }
 
-export function Hero() {
+export function Hero({ night }: { night: boolean }) {
+  const landscape = night ? scenery.night : scenery.day
   return (
     <section className="hero" id="home" aria-label="Introduction">
       <picture className="landscape">
-        <source media="(aspect-ratio < 1/1)" srcSet="./images/portrait.webp" />
-        <img src="./images/meadow.webp" alt="" fetchPriority="high" />
+        <source media="(aspect-ratio < 1/1)" srcSet={landscape.tall} />
+        <img src={landscape.wide} alt="" fetchPriority="high" />
       </picture>
-      <Breeze />
+      <Breeze night={night} />
       <div className="intro">
         <div className="hello script">
           Hey, I’m

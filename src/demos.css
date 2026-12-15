@@ -1,0 +1,121 @@
+.project-demo {
+  --panel: #e0eff5;
+  --key: #fcfcf6;
+  --text: #0d2031;
+  margin-block: 24px;
+  padding: clamp(14px, 3vw, 24px);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.project-demo.demo-chimes {
+  --panel: #132c40;
+  --text: #fff9ec;
+  color-scheme: dark;
+}
+.project-demo h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.project-demo .demo-choices {
+  display: flex;
+  gap: clamp(4px, 1vw, 8px);
+  margin-block: 16px 6px;
+}
+.project-demo button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  border-radius: 4px;
+  transition: transform 0.16s;
+  touch-action: manipulation;
+}
+.project-demo button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.project-demo button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.project-demo .demo-choices button {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  background: var(--key);
+  color: #0d2031;
+}
+.project-demo .demo-choices [aria-pressed='true'] {
+  background: #113f56;
+  color: #fff;
+}
+.project-demo.demo-chimes .demo-choices button {
+  min-height: 58px;
+  background: #afdff5;
+  box-shadow: inset 0 -4px #132c4030;
+}
+.project-demo.demo-chimes .demo-choices button:nth-child(2) {
+  background: #b8e4d3;
+}
+.project-demo.demo-chimes .demo-choices button:nth-child(3) {
+  background: #e1eca3;
+}
+.project-demo.demo-chimes .demo-choices button:nth-child(4) {
+  background: #ffdb7e;
+}
+.project-demo.demo-chimes .demo-choices button:nth-child(5) {
+  background: #ffb579;
+}
+.project-demo.demo-chimes .demo-choices button:nth-child(6) {
+  background: #ff9e8f;
+}
+.project-demo small {
+  font-size: 0.64em;
+  align-self: center;
+  margin-top: 0.5em;
+}
+@media (hover: hover) {
+  .project-demo button:enabled:hover {
+    transform: translateY(-2px);
+  }
+}
+.project-demo .demo-choices button:is(:active, [data-lit='true']) {
+  filter: brightness(1.22);
+  transform: translateY(3px);
+}
+.project-demo .demo-response,
+.project-demo .demo-response div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  font-size: 14px;
+}
+.project-demo .demo-response button {
+  gap: 6px;
+  padding: 0 4px;
+}
+.project-demo .demo-status {
+  flex: 1 1 230px;
+  padding-block: 8px;
+}
+.project-demo .demo-status span {
+  display: inline-block;
+  margin-right: 0.4em;
+}
+.project-demo .demo-status [data-lit='true'] {
+  color: #ffdb7e;
+  text-decoration: underline;
+}

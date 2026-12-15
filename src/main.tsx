@@ -7,27 +7,30 @@ import { About, Skills, Journey, Contact } from './Chapters'
 import { Projects } from './Projects'
 import { useStory } from './motion'
 import './chapters.css'
+import './scene.css'
+import { useScene } from './scene'
 
 function Portfolio() {
   const reduced = useStory()
+  const scene = useScene(reduced)
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       <a href="#about" className="skip">
         Skip introduction
       </a>
-      <Navigation />
+      <Navigation {...scene} />
       <div className="view-cursor" aria-hidden="true">
-        View ↗
+        Try it ↗
       </div>
       <main className="day">
-        <Hero />
+        <Hero night={scene.night} />
         <div className="relative">
           <Sound />
         </div>
-        <About />
+        <About night={scene.night} />
         <Skills />
         <Projects />
-        <Journey />
+        <Journey night={scene.night} />
         <Contact />
       </main>
     </MotionConfig>
