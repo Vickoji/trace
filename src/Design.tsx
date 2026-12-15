@@ -27,7 +27,7 @@ export function Label({ children }: { children: string }) {
 }
 
 // A single folded sheet flies across the page when released.
-export function Plane() {
+export function Plane({ onPlay }: { onPlay?: () => void }) {
   const plane = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
   function launch() {
@@ -58,7 +58,12 @@ export function Plane() {
           strokeDasharray="6 7"
         />
       </svg>
-      <button className="plane" ref={plane} onClick={launch} aria-label="Launch paper airplane">
+      <button
+        className="plane"
+        ref={plane}
+        onClick={onPlay ?? launch}
+        aria-label={onPlay ? 'Fly over the coast' : 'Launch paper airplane'}
+      >
         <svg
           viewBox="0 0 92 76"
           fill="#fffef5"

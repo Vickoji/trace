@@ -3,12 +3,14 @@ import { flushSync } from 'react-dom'
 
 export const scenery = {
   day: {
+    coast: './images/coast.webp',
     wide: './images/meadow.webp',
     tall: './images/portrait.webp',
     desk: './images/desk.webp',
     train: './images/rail.webp',
   },
   night: {
+    coast: './images/beacon.webp',
     wide: './images/moonlight.webp',
     tall: './images/moonlight-portrait.webp',
     desk: './images/studio.webp',

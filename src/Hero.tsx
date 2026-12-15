@@ -6,7 +6,7 @@ import { profile } from './profile'
 import { useAmbience } from './useAmbience'
 import { Breeze, Plane, Sun } from './Design'
 
-const links = ['About', 'Skills', 'Projects', 'Journey']
+const links = ['About', 'Skills', 'Projects', 'Journey', 'Play']
 
 export function Navigation({ night, loading, toggle }: ReturnType<typeof useScene>) {
   const [open, setOpen] = useState(false)

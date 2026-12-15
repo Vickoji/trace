@@ -66,7 +66,7 @@ function storytelling() {
     opacity: 0,
     scrollTrigger: scrub('.hero', 'top top', '60% top'),
   })
-  gsap.to('.flight', {
+  gsap.to('.hero .flight', {
     xPercent: 95,
     yPercent: -140,
     rotation: -28,
@@ -139,6 +139,14 @@ function storytelling() {
       scrollTrigger: scrub(point, 'top 85%', 'top 64%'),
     })
   })
+  gsap.from('.playground .flight', {
+    xPercent: -62,
+    yPercent: 50,
+    rotation: 18,
+    ease: 'none',
+    scrollTrigger: scrub('.playground', 'top bottom', 'top 12%'),
+  })
+  gsap.from('.coast', { scale: 1.1, ease: 'none', scrollTrigger: scrub('.playground') })
   gsap.from('.night', {
     scale: 1.15,
     ease: 'none',
@@ -218,5 +226,22 @@ export function useStory() {
       ctx.revert()
     }
   }, [reduced])
+  useLayoutEffect(() => {
+    // On a direct visit the browser can look for the fragment before React has rendered it.
+    const hash = location.hash
+    const section = document.getElementById(hash.slice(1))
+    if (!section?.matches('main > section')) return
+    let active = true
+    document.fonts.ready.then(() => {
+      if (!active || location.hash !== hash) return
+      if (scroll) {
+        scroll.resize()
+        scroll.scrollTo(section, { immediate: true })
+      } else section.scrollIntoView()
+    })
+    return () => {
+      active = false
+    }
+  }, [])
   return reduced
 }

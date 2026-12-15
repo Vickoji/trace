@@ -14,6 +14,8 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Breeze, Label, Sun } from './Design'
+import { FieldNotes } from './FieldNotes'
+import { Postcard } from './Postcard'
 import { scenery } from './scene'
 import { journey, profile, skills } from './profile'
 
@@ -47,6 +49,7 @@ export function About({ night }: { night: boolean }) {
             ))}
           </p>
         ))}
+        <FieldNotes />
       </div>
     </section>
   )
@@ -147,7 +150,7 @@ export function Journey({ night }: { night: boolean }) {
   )
 }
 
-export function Contact() {
+export function Contact({ night }: { night: boolean }) {
   const [status, setStatus] = useState('')
   async function copy() {
     const link = new URL('.', window.location.href).href
@@ -164,7 +167,7 @@ export function Contact() {
       <img className="night" src="./images/dusk.webp" loading="lazy" alt="" />
       <Breeze night />
       <div className="invitation">
-        <Label>05 / Contact</Label>
+        <Label>06 / Contact</Label>
         <h2 id="contact-title">Let’s talk.</h2>
         <p className="script">What are you working on?</p>
         <div className="contact-links flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -180,6 +183,7 @@ export function Contact() {
             {status === 'Link copied' ? <Check size={19} /> : <Link2 size={19} />}
             {status === 'Link copied' ? status : 'Copy site link'}
           </button>
+          <Postcard night={night} />
           {profile.linkedin && (
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
               LinkedIn <ArrowUpRight />

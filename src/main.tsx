@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react'
 import { Hero, Navigation, Sound } from './Hero'
 import './base.css'
 import { About, Skills, Journey, Contact } from './Chapters'
+import { Playground } from './Playground'
 import { Projects } from './Projects'
 import { useStory } from './motion'
 import './chapters.css'
@@ -31,7 +32,8 @@ function Portfolio() {
         <Skills />
         <Projects />
         <Journey night={scene.night} />
-        <Contact />
+        <Playground night={scene.night} />
+        <Contact night={scene.night} />
       </main>
     </MotionConfig>
   )

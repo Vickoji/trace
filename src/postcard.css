@@ -1,0 +1,133 @@
+.postcard-open {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-shadow: 0 1px 5px #07172b;
+}
+.postcard-open:hover {
+  color: var(--gold);
+}
+dialog.postcard {
+  width: min(92vw, 700px);
+  max-height: 92svh;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+.postcard article {
+  padding: 0 clamp(16px, 4vw, 32px) clamp(18px, 4vw, 32px);
+}
+.postcard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+}
+.postcard h3 {
+  font-size: clamp(22px, 4.6vw, 36px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.postcard button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 99px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.postcard-header button {
+  width: 44px;
+  flex: none;
+  border: 1px solid currentColor;
+}
+.postcard-preview {
+  width: min(100%, 70svh);
+  aspect-ratio: 3/2;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  background: #fffced;
+  color: var(--ink);
+  box-shadow: 0 4px 18px #06141b1f;
+}
+.postcard-preview canvas {
+  width: 100%;
+  height: auto;
+}
+.postcard-preview span {
+  padding: 12px;
+  text-align: center;
+}
+.postcard-scenes {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+.postcard-scenes button {
+  flex: 1 0 auto;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.postcard-scenes [aria-pressed='true'],
+.postcard-header button:hover,
+.postcard-scenes button:hover {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.postcard label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.postcard-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 14px;
+}
+.postcard-actions input {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  font-size: 16px;
+  padding: 10px 2px;
+}
+.postcard-actions button {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 20px;
+  height: 48px;
+}
+[data-scene='night'] .postcard-actions button {
+  background: var(--paper);
+  color: var(--ink);
+}
+.postcard-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.postcard .postcard-actions button:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .postcard button {
+    font-size: 14px;
+  }
+  .postcard-scenes {
+    gap: 5px;
+    margin: 14px 0;
+  }
+  .postcard-actions {
+    flex-direction: column;
+  }
+}
