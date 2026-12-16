@@ -1,0 +1,152 @@
+.trail-lab {
+  container-type: inline-size;
+  --trail-grass: #719751;
+  --trail-field: #e1edc6;
+  --trail-grid: #294b3840;
+  --trail-visited: #27697f;
+  letter-spacing: -0.02em;
+}
+[data-scene='night'] .trail-lab {
+  --trail-grass: #689790;
+  --trail-field: #163c49;
+  --trail-grid: #e3f3ca42;
+  --trail-visited: #a5e2ff;
+}
+.trail-caption,
+.trail-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.trail-caption {
+  margin-bottom: 12px;
+}
+.trail-caption,
+.trail-note {
+  font-size: clamp(15px, 3cqw, 17px);
+  line-height: 1.4;
+}
+.trail-caption button {
+  flex: 0 0 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.trail-caption button:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.trail-map {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--trail-field);
+  border: 1px solid var(--trail-grid);
+}
+.trail-contours,
+.trail-path {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.trail-contours {
+  stroke: var(--trail-grass);
+  opacity: 0.36;
+}
+.trail-path {
+  z-index: 1;
+}
+.trail-map [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+.trail-map [role='row'] + [role='row'] {
+  border-top: 1px dashed var(--trail-grid);
+}
+.trail-map [role='gridcell'] + [role='gridcell'] {
+  border-left: 1px dashed var(--trail-grid);
+}
+.trail-map button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(25px, 8.8cqw, 54px);
+  touch-action: manipulation;
+}
+.trail-map button[aria-disabled='true'] {
+  cursor: default;
+  z-index: 2;
+}
+.trail-map button:focus-visible {
+  outline-offset: -3px;
+  z-index: 3;
+}
+@media (hover: hover) {
+  .trail-map button[aria-pressed]:hover {
+    background: #ffc64980;
+  }
+}
+.trail-map button svg {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+}
+.trail-map button[data-visited='true'][aria-pressed]::before {
+  content: '';
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--trail-visited);
+}
+.trail-tools {
+  margin-top: 16px;
+}
+.trail-tools [role='group'] {
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 30px;
+  padding: 3px;
+  display: flex;
+}
+.trail-tools [aria-pressed] {
+  font-weight: 600;
+  font-size: 15px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 30px;
+  text-align: center;
+}
+.trail-tools [aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+.trail-tools [aria-pressed='false']:hover {
+  text-decoration: underline;
+}
+.trail-tools .pill {
+  height: 48px;
+  font-size: 16px;
+  gap: 10px;
+}
+.trail-status {
+  font-weight: 700;
+  font-size: clamp(18px, 4cqw, 22px);
+  margin: 16px 0 3px;
+  letter-spacing: -0.04em;
+}
+@container (width < 460px) {
+  .trail-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .trail-tools [aria-pressed] {
+    min-height: 38px;
+    padding: 0 6px;
+    flex: 1;
+    font-size: 14px;
+  }
+}

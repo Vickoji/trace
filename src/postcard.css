@@ -131,3 +131,11 @@ dialog.postcard {
     flex-direction: column;
   }
 }
+@media (max-width: 460px) {
+  .postcard-scenes:has(button:nth-child(5)) {
+    flex-wrap: wrap;
+  }
+  .postcard-scenes:has(button:nth-child(5)) button {
+    flex-basis: 30%;
+  }
+}

@@ -117,6 +117,12 @@ function storytelling() {
     clipPath: 'inset(0 9% 0 9%)',
     scrollTrigger: scrub('.projects', 'top 75%', 'top top'),
   })
+  gsap.from('.lab-device', {
+    yPercent: 18,
+    rotation: 12,
+    ease: 'none',
+    scrollTrigger: scrub('.lab', 'top bottom', 'top 10%'),
+  })
   gsap.fromTo(
     '.rail img',
     { scale: 1.25, xPercent: 7 },

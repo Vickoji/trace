@@ -1,0 +1,68 @@
+dialog.panel {
+  width: min(93vw, 768px);
+  padding: 0;
+  border: none;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-size: 16px;
+  --panel-paper: var(--paper);
+  --panel-line: color-mix(in srgb, currentColor 26%, transparent);
+}
+[data-scene='night'] dialog.panel {
+  --panel-paper: #0b1e32;
+}
+.panel article {
+  --pad: clamp(15px, 4vw, 34px);
+  padding: 0 var(--pad) var(--pad);
+}
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-block: clamp(12px, 2.4vh, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel-paper);
+}
+.panel-head h3 {
+  font-size: clamp(27px, 5.4vw, 44px);
+  letter-spacing: -0.055em;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.panel-head > button {
+  border: 1px solid var(--panel-line);
+  border-radius: 50%;
+  height: 44px;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.panel-head > button:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.panel-load {
+  min-height: 210px;
+  display: grid;
+  place-items: center;
+}
+.activity-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 -10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.activity-source:hover {
+  text-decoration-color: #d57e12;
+}

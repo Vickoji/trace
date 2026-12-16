@@ -4,9 +4,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { scenery, type useScene } from './scene'
 import { profile } from './profile'
 import { useAmbience } from './useAmbience'
+import { LogButton } from './TravelLog'
 import { Breeze, Plane, Sun } from './Design'
 
-const links = ['About', 'Skills', 'Projects', 'Journey', 'Play']
+const links = ['About', 'Skills', 'Projects', 'Lab', 'Journey', 'Play']
 
 export function Navigation({ night, loading, toggle }: ReturnType<typeof useScene>) {
   const [open, setOpen] = useState(false)
@@ -112,6 +113,7 @@ export function Navigation({ night, loading, toggle }: ReturnType<typeof useScen
                 <ArrowUpRight />
               </a>
             ))}
+            <LogButton />
           </motion.nav>
         )}
       </AnimatePresence>
@@ -171,9 +173,12 @@ export function Hero({ night }: { night: boolean }) {
           <br className="wide-break" /> and developer building thoughtful digital
           <br className="wide-break" /> experiences for the web.
         </p>
-        <a className="pill explore magnetic" href="#projects">
-          View projects <ArrowDown size={19} strokeWidth={2.1} />
-        </a>
+        <div className="intro-actions">
+          <a className="pill explore magnetic" href="#projects">
+            View projects <ArrowDown size={19} strokeWidth={2.1} />
+          </a>
+          <LogButton />
+        </div>
       </div>
       <Plane />
       <div className="controls flex justify-between items-center">

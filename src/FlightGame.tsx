@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Circle, Pause, Play, RotateCcw, Trophy, X } from 'lucide-react'
+import { useTravel } from './travel'
 import { useReducedMotion } from './preference'
 import { createFlight, drawFlight, duration, total, updateFlight } from './flight'
 
@@ -17,6 +18,7 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
   const sky = useRef<HTMLImageElement>(null)
   const run = useRef(createFlight())
   const held = useRef(false)
+  const { collect } = useTravel()
   const [mode, setMode] = useState<'ready' | 'flying' | 'paused' | 'landed'>('ready')
   const [score, setScore] = useState(0)
   const [seconds, setSeconds] = useState(duration)
@@ -98,7 +100,10 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
   }, [mode, reduced])
 
   function lift() {
-    if (mode === 'ready') setMode('flying')
+    if (mode === 'ready') {
+      setMode('flying')
+      collect('flight')
+    }
     held.current = true
   }
   function pause() {

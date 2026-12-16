@@ -14,6 +14,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { Breeze, Label, Sun } from './Design'
+import { LogButton } from './TravelLog'
 import { FieldNotes } from './FieldNotes'
 import { Postcard } from './Postcard'
 import { scenery } from './scene'
@@ -122,7 +123,7 @@ export function Journey({ night }: { night: boolean }) {
   return (
     <section id="journey" className="journey spread" aria-labelledby="journey-title">
       <div className="stop">
-        <Label>04 / Journey</Label>
+        <Label>05 / Journey</Label>
         <h2 id="journey-title">On the way.</h2>
         <div className="rail crop">
           <img
@@ -167,7 +168,7 @@ export function Contact({ night }: { night: boolean }) {
       <img className="night" src="./images/dusk.webp" loading="lazy" alt="" />
       <Breeze night />
       <div className="invitation">
-        <Label>06 / Contact</Label>
+        <Label>07 / Contact</Label>
         <h2 id="contact-title">Let’s talk.</h2>
         <p className="script">What are you working on?</p>
         <div className="contact-links flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -184,6 +185,7 @@ export function Contact({ night }: { night: boolean }) {
             {status === 'Link copied' ? status : 'Copy site link'}
           </button>
           <Postcard night={night} />
+          <LogButton />
           {profile.linkedin && (
             <a href={profile.linkedin} target="_blank" rel="noreferrer">
               LinkedIn <ArrowUpRight />

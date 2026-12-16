@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, NotebookPen, X } from 'lucide-react'
+import { useTravel } from './travel'
 import './field-notes.css'
 
 function Leaves() {
@@ -103,6 +104,7 @@ const entries = [
 export function FieldNotes() {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
+  const { collect } = useTravel()
   const [index, setIndex] = useState(0)
   const entry = entries[index]
   const turn = (step: number) => setIndex((i) => (i + step + entries.length) % entries.length)
@@ -112,7 +114,10 @@ export function FieldNotes() {
       <button
         className="notes-trigger"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          dialog.current?.showModal()
+          collect('notes')
+        }}
       >
         <NotebookPen size={20} aria-hidden="true" />
         Read field notes

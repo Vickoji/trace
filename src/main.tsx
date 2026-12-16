@@ -4,6 +4,8 @@ import { MotionConfig } from 'motion/react'
 import { Hero, Navigation, Sound } from './Hero'
 import './base.css'
 import { About, Skills, Journey, Contact } from './Chapters'
+import { TravelLog } from './TravelLog'
+import { Lab } from './Lab'
 import { Playground } from './Playground'
 import { Projects } from './Projects'
 import { useStory } from './motion'
@@ -31,6 +33,7 @@ function Portfolio() {
         <About night={scene.night} />
         <Skills />
         <Projects />
+        <Lab />
         <Journey night={scene.night} />
         <Playground night={scene.night} />
         <Contact night={scene.night} />
@@ -41,6 +44,8 @@ function Portfolio() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Portfolio />
+    <TravelLog>
+      <Portfolio />
+    </TravelLog>
   </StrictMode>,
 )

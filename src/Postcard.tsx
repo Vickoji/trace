@@ -1,11 +1,13 @@
+import { downloadBlob } from './download'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Download, MailPlus, X } from 'lucide-react'
+import { useTravel, unlockAt } from './travel'
 import { profile } from './profile'
 import { scenery } from './scene'
 import './postcard.css'
 
-const scenes = ['Meadow', 'Railway', 'Coast', 'Dusk'] as const
+const scenes = ['Meadow', 'Railway', 'Coast', 'Dusk', 'Summit'] as const
 type Scene = (typeof scenes)[number]
 const defaultGreeting = 'Wish you were here!'
 
@@ -78,12 +80,15 @@ function Composer({ night, dismiss }: { night: boolean; dismiss: () => void }) {
   const [greeting, setGreeting] = useState(defaultGreeting)
   const [art, setArt] = useState<HTMLImageElement>()
   const [error, setError] = useState('')
+  const { collect, collection } = useTravel()
+  const unlocked = collection.length >= unlockAt
   const views = night ? scenery.night : scenery.day
   const src = {
     Meadow: views.wide,
     Railway: views.train,
     Coast: views.coast,
     Dusk: './images/dusk.webp',
+    Summit: './images/observatory.webp',
   }[scene]
 
   useLayoutEffect(() => {
@@ -122,13 +127,8 @@ function Composer({ night, dismiss }: { night: boolean; dismiss: () => void }) {
         setError('Couldn’t create the PNG. Please try again.')
         return
       }
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(blob)
-      link.download = 'vickoji-' + scene.toLowerCase() + '.png'
-      document.body.append(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+      downloadBlob(blob, 'vickoji-' + scene.toLowerCase() + '.png')
+      collect('card')
     }, 'image/png')
   }
 
@@ -162,20 +162,22 @@ function Composer({ night, dismiss }: { night: boolean; dismiss: () => void }) {
           {!art && <span role="status">{error || 'Preparing your postcard…'}</span>}
         </div>
         <div className="postcard-scenes" role="group" aria-label="Choose a scene">
-          {scenes.map((item) => (
-            <button
-              key={item}
-              aria-pressed={item === scene}
-              onClick={() => {
-                if (scene === item) return
-                setError('')
-                setArt(undefined)
-                setScene(item)
-              }}
-            >
-              {item}
-            </button>
-          ))}
+          {scenes
+            .filter((item) => item !== 'Summit' || unlocked)
+            .map((item) => (
+              <button
+                key={item}
+                aria-pressed={item === scene}
+                onClick={() => {
+                  if (scene === item) return
+                  setError('')
+                  setArt(undefined)
+                  setScene(item)
+                }}
+              >
+                {item}
+              </button>
+            ))}
         </div>
         <label htmlFor="postcard-greeting">Greeting</label>
         <div className="postcard-actions">

@@ -581,3 +581,16 @@ h1 {
     padding: 0 0.94em;
   }
 }
+@media (min-width: 801px) and (max-width: 1150px) {
+  .mast .desktop-nav {
+    left: 46%;
+    gap: clamp(14px, 1.8vw, 20px);
+  }
+}
+@media (max-width: 800px) {
+  #mobile-nav {
+    max-height: calc(100dvh - 81px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}

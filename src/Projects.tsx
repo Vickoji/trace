@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from 'lucide-react'
+import { useTravel } from './travel'
 import { useReducedMotion } from './preference'
 import { projects, type Project } from './profile'
 import { ProjectDemo } from './ProjectDemo'
@@ -68,6 +69,7 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
 }
 
 export function Projects() {
+  const { collect } = useTravel()
   const stage = useRef<HTMLElement>(null)
   const reel = useRef<HTMLDivElement>(null)
   const start = useRef([0, 0])
@@ -167,7 +169,10 @@ export function Projects() {
                 className="cover"
                 aria-haspopup="dialog"
                 tabIndex={stacked || i === index ? 0 : -1}
-                onClick={() => setSelected(project)}
+                onClick={() => {
+                  setSelected(project)
+                  collect('project')
+                }}
               >
                 <span className="crop">
                   <img alt="" loading="lazy" src={project.image} />

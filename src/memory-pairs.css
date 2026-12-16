@@ -1,0 +1,106 @@
+.memory-pairs {
+  font-size: clamp(14px, 2.7vw, 17px);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pairs-heading,
+.pairs-stats,
+.pairs-heading > span,
+.pairs-stats button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pairs-heading > span,
+.pairs-stats {
+  font-size: clamp(13px, 2.5vw, 16px);
+  font-weight: 600;
+}
+.pairs-stats button {
+  min-height: 44px;
+  border-radius: 30px;
+  padding-inline: clamp(10px, 2.4vw, 18px);
+  background: var(--gold);
+  color: var(--ink);
+}
+.pairs-stats button:hover {
+  background: #ffda88;
+}
+.pairs-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.65vw, 14px);
+  margin: clamp(14px, 2.5svh, 22px) 0;
+}
+.pairs-card {
+  position: relative;
+  height: clamp(68px, min(26vw, 16svh), 136px);
+  border-radius: 8px;
+  perspective: 700px;
+  touch-action: manipulation;
+}
+.pairs-card[aria-disabled='true'] {
+  cursor: default;
+}
+.pairs-back,
+.pairs-face {
+  position: absolute;
+  inset: 0;
+  background: #12354c;
+  color: var(--gold);
+  border-radius: inherit;
+  box-shadow: 0 3px 0 #071929;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: transform 0.33s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.pairs-back {
+  border: 1px solid #436679;
+  display: grid;
+  place-items: center;
+}
+.pairs-back::before {
+  content: '';
+  position: absolute;
+  inset: clamp(3px, 0.8vw, 7px);
+  border: 1px solid #f4db9659;
+  border-radius: 5px;
+}
+.pairs-back svg {
+  width: 72%;
+  max-height: 80%;
+}
+@media (hover: hover) {
+  .pairs-card:hover .pairs-back {
+    background: #1c4d68;
+  }
+  .pairs-card:hover .pairs-back::before {
+    border-color: var(--gold);
+  }
+}
+.pairs-face {
+  transform: rotateY(-180deg);
+}
+.pairs-card[data-face='true'] .pairs-face {
+  transform: rotateY(0);
+}
+.pairs-card[data-face='true'] .pairs-back {
+  transform: rotateY(180deg);
+}
+.pairs-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pairs-face svg {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 3px;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #07192970;
+}

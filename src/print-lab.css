@@ -1,0 +1,94 @@
+.print-lab {
+  container-type: inline-size;
+  font-size: 15px;
+  font-weight: 550;
+}
+.print-lab canvas {
+  width: 100%;
+  height: auto;
+  border: 6px solid #fffdf3;
+  box-shadow:
+    0 3px 15px #04142424,
+    0 0 0 1px #04142412;
+}
+.print-controls,
+.print-inks,
+.print-lab label,
+.print-actions,
+.print-lab button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.print-controls {
+  margin-block: 18px 10px;
+  gap: 24px;
+}
+.print-controls label {
+  flex: 1;
+  white-space: nowrap;
+}
+.print-lab input {
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+[data-scene='night'] .print-lab input {
+  accent-color: var(--gold);
+}
+.print-lab button {
+  justify-content: center;
+  border-radius: 40px;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding-inline: 1em;
+  gap: 7px;
+}
+.print-inks {
+  gap: 6px;
+}
+.print-inks i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  outline: 1px solid #ffffff40;
+}
+.print-lab button[aria-pressed='true'],
+.print-actions button:last-child {
+  color: var(--ink);
+  border-color: var(--gold);
+  background-color: var(--gold);
+}
+.print-lab button:hover {
+  border-color: currentColor;
+}
+.print-lab p {
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.print-actions {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+@container (max-width: 570px) {
+  .print-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin-block: 14px 6px;
+  }
+  .print-lab button {
+    flex: 1 0 auto;
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 285px) {
+  .print-inks button {
+    gap: 4px;
+    font-size: 13px;
+  }
+}
