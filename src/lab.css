@@ -9,6 +9,12 @@
   overflow: clip;
   transition: background-color 0.45s;
 }
+.lab[data-preview='ticket'] {
+  background: #d5efe2;
+}
+[data-scene='night'] .lab[data-preview='ticket'] {
+  background: #0d3033;
+}
 .lab[data-preview='loop'] {
   background: #e4e5fb;
 }

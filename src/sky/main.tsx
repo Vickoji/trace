@@ -121,10 +121,9 @@ function Starfall() {
     setScreen({ mode: 'draw', drawing })
   }
   function end(round: Shower) {
-    if (round.score > best) {
-      setBest(round.score)
-      store('best', String(round.score))
-    }
+    const record = Math.max(best, round.score)
+    setBest(record)
+    store('best', String(record))
     setScreen({ mode: 'result', round })
   }
   function back() {

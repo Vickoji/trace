@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   BookOpen,
   Check,
   Code2,
@@ -15,6 +16,8 @@ import {
   Send,
   Sparkles,
   Stamp as StampIcon,
+  Telescope,
+  Ticket,
   Trees,
 } from 'lucide-react'
 import { Panel } from './Panel'
@@ -23,25 +26,30 @@ import './travel.css'
 
 const emblems = {
   notes: BookOpen,
+  resource: Bookmark,
   project: Code2,
   trail: Trees,
   loop: Music2,
   print: Mountain,
+  ticket: Ticket,
   flight: Send,
+  starfall: Telescope,
   pairs: Layers,
   puzzle: Puzzle,
   card: Mail,
 }
-const wallpapers = [
-  ['meadow', 'Through the meadow'],
+type Wallpaper = [file: string, caption: string, portrait?: string]
+const wallpapers: Wallpaper[] = [
+  ['meadow', 'Through the meadow', 'portrait'],
   ['rail', 'The valley line'],
   ['coast', 'Salt air'],
   ['dusk', 'Afterglow'],
-  ['moonlight', 'Midnight walk'],
+  ['moonlight', 'Midnight walk', 'moonlight-portrait'],
   ['train', 'The last train'],
   ['beacon', 'Guiding light'],
-  ['observatory', 'Above the clouds'],
-] as const
+]
+const observatory: Wallpaper = ['observatory', 'Above the clouds']
+const starfall: Wallpaper = ['starfall', 'Starfall', 'starfall-tall']
 
 export function LogButton() {
   const { openLog, collection } = useTravel()
@@ -63,12 +71,10 @@ export function LogButton() {
   )
 }
 
-function Album({ unlocked, bonus }: { unlocked: boolean; bonus: boolean }) {
-  const [current, select] = useState(bonus ? wallpapers.length - 1 : 0)
-  const [file, caption] = wallpapers[current]
-  const count = unlocked ? wallpapers.length : wallpapers.length - 1
-  const portrait =
-    file === 'meadow' ? 'portrait' : file === 'moonlight' ? 'moonlight-portrait' : undefined
+function Album({ scenes, bonus }: { scenes: Wallpaper[]; bonus: boolean }) {
+  const count = scenes.length
+  const [current, select] = useState(bonus ? count - 1 : 0)
+  const [file, caption, portrait] = scenes[current]
   const next = useCallback((step: number) => select((i) => (i + step + count) % count), [count])
   useEffect(() => {
     function navigate(event: KeyboardEvent) {
@@ -115,6 +121,10 @@ function Album({ unlocked, bonus }: { unlocked: boolean; bonus: boolean }) {
 function Log({ dismiss }: { dismiss: () => void }) {
   const { collection } = useTravel()
   const unlocked = collection.length >= unlockAt
+  const complete = collection.length === stamps.length
+  const scenes = [...wallpapers]
+  if (unlocked) scenes.push(observatory)
+  if (complete) scenes.push(starfall)
   const [tab, setTab] = useState<'stamps' | 'gallery' | 'bonus'>('stamps')
   return (
     <Panel title="Travel log" dismiss={dismiss}>
@@ -130,12 +140,13 @@ function Log({ dismiss }: { dismiss: () => void }) {
         </button>
       </div>
       {tab !== 'stamps' ? (
-        <Album bonus={tab === 'bonus'} unlocked={unlocked} />
+        <Album bonus={tab === 'bonus'} scenes={scenes} />
       ) : (
         <>
           <p className="log-intro">
-            {collection.length === stamps.length ? 'All nine stamps collected! ' : ''}Choose a stamp to
-            visit its chapter.
+            {complete
+              ? 'Every stamp collected! The Starfall wallpapers are yours.'
+              : 'Choose a stamp to visit its chapter.'}
           </p>
           <nav className="stamp-sheet" aria-label="Stamp collection">
             {stamps.map((id, i) => {
@@ -174,9 +185,14 @@ function Log({ dismiss }: { dismiss: () => void }) {
               )
             })}
           </nav>
+          {unlocked && !complete && (
+            <p className="log-next">All {stamps.length} unlock the Starfall wallpapers.</p>
+          )}
           {unlocked ? (
             <button className="log-bonus" onClick={() => setTab('bonus')}>
-              <Sparkles size={19} /> View the observatory wallpaper <ArrowRight size={18} />
+              <Sparkles size={19} />{' '}
+              {complete ? 'View the Starfall wallpapers' : 'View the observatory wallpaper'}{' '}
+              <ArrowRight size={18} />
             </button>
           ) : (
             <p className="log-goal">Collect any three stamps to unlock a secret wallpaper.</p>
@@ -210,6 +226,23 @@ export function TravelLog({ children }: { children: ReactNode }) {
   const collect = useCallback((id: Stamp) => {
     setCollection((list) => (list.includes(id) ? list : [...list, id]))
   }, [])
+  // Starfall is a separate page. A saved score (including zero) marks a finished round.
+  useEffect(() => {
+    function checkStarfall() {
+      try {
+        if (localStorage.getItem('trace.starfall.best') !== null) collect('starfall')
+      } catch {
+        /* Storage can be disabled. */
+      }
+    }
+    checkStarfall()
+    window.addEventListener('pageshow', checkStarfall)
+    window.addEventListener('storage', checkStarfall)
+    return () => {
+      window.removeEventListener('pageshow', checkStarfall)
+      window.removeEventListener('storage', checkStarfall)
+    }
+  }, [collect])
   const previous = useRef(collection)
   useEffect(() => {
     if (previous.current === collection) return
@@ -248,9 +281,11 @@ export function TravelLog({ children }: { children: ReactNode }) {
     }
   }, [openLog])
   const message =
-    collection.length === unlockAt
-      ? 'Secret wallpaper unlocked'
-      : 'Stamp collected · ' + collection.length + ' / ' + stamps.length
+    collection.length === stamps.length
+      ? 'Starfall wallpapers unlocked'
+      : collection.length === unlockAt
+        ? 'Secret wallpaper unlocked'
+        : 'Stamp collected · ' + collection.length + ' / ' + stamps.length
   return (
     <TravelContext.Provider value={{ collection, collect, openLog }}>
       {children}

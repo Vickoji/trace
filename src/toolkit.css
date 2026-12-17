@@ -1,62 +1,88 @@
-.skill-sources {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 1.2em;
-  padding-top: 0.65em;
-  font-size: clamp(14px, 1.28vw, 24px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.skills.spread {
+  padding-block: clamp(96px, 7.7vw, 168px) clamp(64px, 5.25vw, 125px);
+  gap: 6vw;
+  align-items: start;
+  align-content: center;
 }
-.skill-sources > span,
-.skill-sources a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-  min-height: 44px;
+.skills .skill-list {
+  margin-top: clamp(20px, 2.25vw, 48px);
 }
-.skill-sources svg {
-  width: 1em;
-  height: 1em;
+.skills .skill-list button {
+  padding-block: 0.62em;
+  min-height: 48px;
+  line-height: 1.2;
 }
-.skill-sources > span svg {
-  width: 1.4em;
-  height: 1.4em;
-}
-.skill-sources a,
-.planet a {
-  text-decoration: underline;
-  text-underline-offset: 0.23em;
-}
-.skill-sources a:hover,
-.planet a:hover {
-  text-decoration-thickness: 2px;
+.skills .system {
+  width: min(94%, max(300px, 25vw));
 }
 .skills .planet {
   position: relative;
+  gap: min(0.72vw, 16px);
+}
+.skills .planet h3 {
+  font-size: clamp(17px, 1.54vw, 38px);
 }
 .skills .planet p {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  column-gap: 0.8em;
+  column-gap: 0.66em;
   font-weight: 550;
-  font-size: clamp(14px, 1.16vw, 22px);
+  font-size: clamp(14px, 1vw, 21px);
 }
 .planet a {
   line-height: 1.8;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
-@media (max-width: 355px), (min-width: 741px) and (max-width: 800px) {
-  .skills .planet {
-    gap: 4px;
+.planet a:hover {
+  text-decoration-thickness: 2px;
+}
+.skills .skill-example > p {
+  margin-top: 1.15em;
+  min-height: 3lh;
+}
+.skill-sources {
+  margin: 1.1em auto 0;
+  width: min(100%, 34vw);
+  font-size: clamp(16px, 1.2vw, 24px);
+}
+.skill-sources > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  border-top: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+}
+.skill-sources strong {
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 741px) {
+  .skill-sources {
+    min-height: 180px;
   }
 }
-@media (min-width: 741px) and (min-aspect-ratio: 3 / 2) {
-  .skills .skill-list {
-    margin-top: 2vw;
+@media (max-width: 1100px) {
+  .skill-sources {
+    width: 100%;
   }
-  .skills .skill-list button {
-    padding-block: 0.76em;
+  .skills .planet[data-many='true'] > svg {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .skill-sources .resource-links {
+    gap: 12px;
+  }
+  .skill-sources .resource-links svg {
+    display: none;
+  }
+  .skills .planet h3 {
+    font-size: 16px;
+  }
+  .skills .planet p {
+    column-gap: 0.5em;
   }
 }
 @media (max-width: 740px) {
@@ -64,15 +90,63 @@
     rotate: 90deg;
   }
   .skills.spread {
-    padding-top: 84px;
-    gap: 28px;
+    padding-top: 88px;
+    gap: 24px;
+  }
+
+  .skill-sources {
+    margin: 0 0 12px;
+    width: 100%;
+    padding-inline: 10px;
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .skill-sources > div:first-child {
+    border-top: 0;
+  }
+  .skills .skill-example > p {
+    min-height: 0;
+  }
+  .skill-sources .resource-links {
+    gap: 11px;
+  }
+  .skill-sources .resource-links svg {
+    display: inline;
+  }
+  .skills .system {
+    width: min(92%, 360px);
+  }
+  .skills .planet h3 {
+    font-size: clamp(16px, 5vw, 21px);
+  }
+  .skills .skill-list button {
+    padding-block: 0.79em;
+  }
+  .library-open {
+    margin-top: 12px;
+    min-height: 44px;
+    font-size: 14px;
   }
 }
-@media (max-width: 370px) {
-  .skill-sources {
-    column-gap: 0.8em;
-  }
-  .skill-sources > span svg {
+@media (max-width: 420px) {
+  .skill-sources .resource-links svg {
     display: none;
   }
+  .skill-sources .resource-links {
+    gap: 11px;
+  }
+  .skills .planet[data-many='true'] p {
+    max-width: 92%;
+    font-size: 13px;
+  }
+}
+
+.try-ticket {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.try-ticket:hover {
+  text-decoration-thickness: 2px;
 }

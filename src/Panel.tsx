@@ -1,6 +1,28 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import './panel.css'
+
+// A shared activity link opens its panel and leaves the parent chapter
+// in the address bar so that closing and reloading return to that chapter.
+export function usePanelLink(hash: string, show: () => void) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const open = useEffectEvent(show)
+  useLayoutEffect(() => {
+    function visit() {
+      const button = trigger.current
+      const section = button?.closest('section')
+      if (location.hash !== hash || !button || !section) return
+      history.replaceState(history.state, '', '#' + section.id)
+      button.scrollIntoView({ block: 'center' })
+      button.focus({ preventScroll: true })
+      open()
+    }
+    visit()
+    window.addEventListener('hashchange', visit)
+    return () => window.removeEventListener('hashchange', visit)
+  }, [hash])
+  return trigger
+}
 
 export function Panel({
   title,

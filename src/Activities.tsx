@@ -7,6 +7,7 @@ export const experiments = {
   trail: { title: 'Trail finder', source: 'TrailLab.tsx', View: lazy(() => import('./TrailLab')) },
   loop: { title: 'Loop studio', source: 'LoopLab.tsx', View: lazy(() => import('./LoopLab')) },
   print: { title: 'Mountain press', source: 'PrintLab.tsx', View: lazy(() => import('./PrintLab')) },
+  ticket: { title: 'Ticket press', source: 'TicketLab.tsx', View: lazy(() => import('./TicketLab')) },
   pairs: { title: 'Memory pairs', source: 'MemoryPairs.tsx', View: lazy(() => import('./MemoryPairs')) },
   puzzle: {
     title: 'Scene puzzle',

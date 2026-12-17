@@ -2,16 +2,45 @@ import { useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Label, Sun } from './Design'
 import { Activity, experiments } from './Activities'
+import { usePanelLink } from './Panel'
 import './lab.css'
 
 const menu = [
   { id: 'trail', description: 'Compare two ways to find a path through the woods.' },
   { id: 'loop', description: 'Turn a sky full of stars into an eight-step melody.' },
   { id: 'print', description: 'Grow a mountain range from a single number.' },
+  { id: 'ticket', description: 'Make a souvenir ticket for the mountain railway.' },
 ] as const
 
 // A low-resolution display drawn on an integer grid like a handheld LCD.
 function Display({ scene }: { scene: number }) {
+  if (menu[scene].id === 'ticket')
+    return (
+      <svg className="lab-art" aria-hidden="true" viewBox="0 0 144 90" shapeRendering="crispEdges">
+        <rect width="144" height="90" fill="#92d2c9" />
+        <path
+          fill="#47908c"
+          d="M0 35h8v-8h5v-4h7v6h5v9h8v3h22v-6h10v-6h7v5h8v7h20v-9h7v-8h8v-5h8v-4h10v7h6v8h6v50H0Z"
+        />
+        <path fill="#176469" d="M0 56h33v5h50v-3h15v-4h20v-4h17v-7h9v47H0Z" />
+        <g transform="rotate(-7 72 45)">
+          <path fill="#123d4f" d="M14 23h116v21h-4v9h4v20H14V53h4v-9h-4Z" />
+          <path fill="#ffedbe" d="M14 20h116v21h-4v8h4v20H14V49h4v-8h-4Z" />
+          <path stroke="#c05834" strokeDasharray="3 2" d="M104 20v49" />
+          <path fill="#e35129" d="M21 24h78v6H21ZM109 24h15v6h-15zM21 60h78v4H21z" />
+          <path
+            fill="#183854"
+            d="M22 40h2v-3h40v2h3v16H22ZM20 56h50v2H20ZM109 35h3v26h-3zM114 35h1v26h-1zM117 35h2v26h-2zM121 35h3v26h-3z"
+          />
+          <path fill="#e3522b" d="M22 48h45v4H22Z" />
+          {[25, 33, 41, 49, 57].map((x) => (
+            <rect key={x} x={x} y={41} width="6" height="5" fill="#a5d8cc" />
+          ))}
+          <circle cx="85" cy="45" r="11" fill="#ed713a" />
+          <path fill="#225768" d="M70 56h3v-4h4v-4h3v-4h4v-3h2v3h4v4h3v4h4v4h3v2H70Z" />
+        </g>
+      </svg>
+    )
   return (
     <svg
       className="lab-art"
@@ -119,6 +148,10 @@ type LabName = (typeof menu)[number]['id']
 export function Lab() {
   const [selection, setSelection] = useState(0)
   const [playing, open] = useState<LabName>()
+  const ticket = usePanelLink('#ticket', () => {
+    setSelection(menu.findIndex((item) => item.id === 'ticket'))
+    open('ticket')
+  })
   const active = menu[selection].id
   const current = experiments[active].title
   const step = (n: number) => setSelection((index) => (index + n + menu.length) % menu.length)
@@ -134,6 +167,7 @@ export function Lab() {
         {menu.map(({ id, description }, i) => (
           <button
             key={id}
+            ref={id === 'ticket' ? ticket : undefined}
             aria-haspopup="dialog"
             data-current={selection === i}
             onPointerEnter={() => setSelection(i)}
@@ -157,7 +191,9 @@ export function Lab() {
             </div>
             <div className="case-name" aria-live="polite">
               <Sun /> {current}
-              <span aria-hidden="true">0{selection + 1} / 03</span>
+              <span aria-hidden="true">
+                0{selection + 1} / 0{menu.length}
+              </span>
             </div>
           </div>
           <div className="case-pad">

@@ -70,9 +70,10 @@
 }
 .stamp-sheet {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.1em 0.3em;
   padding: clamp(12px, 2svh, 25px) 0;
+  font-size: clamp(14px, 2.4vw, 16px);
   background: radial-gradient(circle, #63869640 0 0.7px, transparent 1px) center/12px 12px;
 }
 .stamp-sheet a {
@@ -81,6 +82,7 @@
   flex-direction: column;
   gap: 0.45em;
   text-align: center;
+  text-wrap: balance;
   font-weight: 590;
   letter-spacing: -0.015em;
   line-height: 1.2;
@@ -91,10 +93,13 @@
   place-items: center;
   width: clamp(52px, min(17vw, 9svh), 96px);
   aspect-ratio: 1;
-  color: #6d7c7f;
+  color: #63777c;
   transition: scale 0.3s;
   background: var(--panel-paper);
   border-radius: 50%;
+}
+[data-scene='night'] .stamp-sheet [data-earned='false'] .seal {
+  color: #abc1d0;
 }
 .seal svg {
   grid-area: 1/1;
@@ -128,6 +133,12 @@
 .stamp-sheet [data-earned='true']:nth-child(3n + 2) .seal {
   color: #0b6853;
   background: #ceedd5;
+}
+.log-next {
+  margin-top: 0.65em;
+  text-align: center;
+  font-size: 0.9em;
+  text-wrap: balance;
 }
 .log-goal,
 .log-bonus {
@@ -214,6 +225,7 @@
     font-size: 14px;
   }
   .stamp-sheet {
+    grid-template-columns: repeat(3, 1fr);
     font-size: 13px;
   }
   .album-nav {
@@ -272,5 +284,27 @@ body:has(dialog[open]) .log-notice {
     font-weight: 580;
     padding: 7px 14px;
     white-space: nowrap;
+  }
+}
+@media (max-width: 600px) and (max-height: 680px) {
+  .stamp-sheet {
+    row-gap: 0.65em;
+    padding-block: 0.4em;
+  }
+  .stamp-sheet a {
+    gap: 0.22em;
+  }
+  .seal {
+    width: clamp(40px, 7svh, 48px);
+  }
+  .log-intro,
+  .log-next {
+    font-size: 13px;
+    margin-block: 0.4em;
+  }
+  .log-goal,
+  .log-bonus {
+    margin-top: 0.25em;
+    padding-top: 0.25em;
   }
 }

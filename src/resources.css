@@ -1,0 +1,244 @@
+.library-open {
+  margin-top: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.66em 1em;
+  border-radius: 40px;
+  font-size: clamp(15px, 1.23vw, 22px);
+  min-height: 48px;
+  font-weight: 630;
+  background: var(--ink);
+  color: var(--paper);
+}
+.library-open svg {
+  width: 1.21em;
+  height: 1.21em;
+}
+.library-open span {
+  font-size: 0.85em;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 24px;
+  padding: 0.1em 0.53em;
+}
+.library-open svg:last-child {
+  border-left: 1px solid #ffffff60;
+  padding-left: 0.75em;
+  width: 2em;
+}
+[data-scene='night'] .library-open {
+  background: #fbf7e7;
+  color: var(--ink);
+}
+[data-scene='night'] .library-open svg:last-child {
+  border-color: #05172d4d;
+}
+.library-open:hover,
+[data-scene='night'] .library-open:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+.resource-links {
+  display: flex;
+  gap: clamp(12px, 1.4vw, 30px);
+  align-items: center;
+  font-size: clamp(14px, 1.07vw, 19px);
+}
+.resource-links a,
+.library-notes a,
+.library-total button,
+.library-empty button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  min-height: 44px;
+  gap: 0.12em;
+  white-space: nowrap;
+}
+.resource-links svg {
+  width: 1em;
+  height: 1em;
+}
+.resource-links a:hover,
+.library-notes a:hover,
+.library-total button:hover,
+.library-empty button:hover {
+  text-decoration-thickness: 2px;
+}
+.library {
+  line-height: 1.45;
+  font-size: 16px;
+}
+.library-search {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 18px;
+}
+.library-search label,
+.library-search button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--panel-line);
+  min-height: 46px;
+  border-radius: 10px;
+  padding-inline: 14px;
+}
+.library-search label {
+  flex: 1;
+  min-width: 0;
+}
+.library-search input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.library-search input::placeholder {
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+.library-search label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.library-search input:focus-visible {
+  outline: none;
+}
+.library-search button {
+  font-weight: 600;
+  font-size: 15px;
+}
+.library-search button[aria-pressed='true'],
+.library li > button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+.library-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  margin-block: 6px 2px;
+}
+.library-total span {
+  font-weight: 600;
+}
+.library-total button {
+  gap: 7px;
+}
+.library-total button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.library li {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid var(--panel-line);
+  padding-block: 15px;
+}
+.library li > button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--panel-line);
+}
+.library li > button:hover,
+.library-search button:hover {
+  border-color: currentColor;
+}
+.library h4 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  font-weight: 670;
+}
+.library li p {
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.library li p + p {
+  font-weight: 600;
+  margin-top: 4px;
+  color: #7b4212;
+}
+[data-scene='night'] .library li p + p {
+  color: var(--gold);
+}
+.library .resource-links {
+  font-size: 15px;
+  gap: 16px;
+}
+.library-empty {
+  padding: 22px 0;
+  text-align: center;
+}
+.library-notes {
+  font-size: 14px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--panel-line);
+}
+@media (max-width: 750px) {
+  .library li {
+    grid-template-columns: 44px 1fr;
+    gap: 0 12px;
+    padding-block: 12px 4px;
+  }
+  .library li > button {
+    align-self: start;
+  }
+  .library .resource-links {
+    grid-column: 2;
+    font-size: 14px;
+    gap: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .library-search {
+    gap: 6px;
+  }
+  .library-search label,
+  .library-search button {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .library-search button {
+    font-size: 14px;
+  }
+  .library-search label svg {
+    display: none;
+  }
+  .library .resource-links {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    padding-inline: 4px;
+  }
+}
+/* Keep search available as you browse a long list, leaving space for
+   the focused row under the dialog heading. */
+@media (min-height: 520px) {
+  .panel:has(.library) {
+    --head-size: clamp(72px, 11vh, 94px);
+    scroll-padding-top: calc(var(--head-size) + 70px);
+  }
+  .panel:has(.library) .panel-head {
+    height: var(--head-size);
+    padding-block: 12px;
+  }
+  .library-search {
+    position: sticky;
+    top: var(--head-size);
+    z-index: 1;
+    background: var(--panel-paper);
+    padding-block: 8px;
+    margin-top: 10px;
+  }
+}

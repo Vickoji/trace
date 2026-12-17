@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState, useSyncExternalStore } from 'react'
 import { motion } from 'motion/react'
 import {
   AppWindow,
@@ -7,7 +7,7 @@ import {
   Braces,
   Check,
   ChevronRight,
-  CodeXml,
+  CaseSensitive,
   Database,
   Download,
   Lightbulb,
@@ -21,6 +21,8 @@ import { FieldNotes } from './FieldNotes'
 import { Postcard } from './Postcard'
 import { scenery } from './scene'
 import { journey, profile, skills } from './profile'
+import { ResourceLinks, ResourceLibrary } from './Resources'
+import { Activity } from './Activities'
 import './toolkit.css'
 
 export function About({ night }: { night: boolean }) {
@@ -57,45 +59,56 @@ export function About({ night }: { night: boolean }) {
   )
 }
 
-const symbols = [Braces, AppWindow, Server, Database, Wrench, Lightbulb]
+const narrowScreen = matchMedia('(max-width: 740px)')
+function watchLayout(change: () => void) {
+  narrowScreen.addEventListener('change', change)
+  return () => narrowScreen.removeEventListener('change', change)
+}
+
+const symbols = [Braces, AppWindow, Server, Database, Wrench, Lightbulb, CaseSensitive]
 
 export function Skills() {
   const [current, select] = useState(0)
   const active = skills[current]
+  const [printing, setPrinting] = useState(false)
+  const narrow = useSyncExternalStore(watchLayout, () => narrowScreen.matches)
+  // On a phone show the links directly after the selected category, in tap
+  // and keyboard order. Wider layouts have room beside the category list.
+  const links = (
+    <div className="skill-sources" id="skill-sources">
+      {active.items.map((item) => (
+        <div key={item.name}>
+          <strong>{item.name}</strong>
+          <ResourceLinks item={item} />
+        </div>
+      ))}
+    </div>
+  )
   return (
     <section className="skills spread" id="skills" aria-labelledby="skill-title">
       <div>
         <Label>02 / Skills</Label>
         <h2 id="skill-title">Project toolkit.</h2>
+        <ResourceLibrary />
         <div className="skill-list" role="group" aria-label="Skill categories">
           {skills.map(({ name }, index) => {
             const Icon = symbols[index]
             return (
-              <button
-                key={name}
-                className="flex items-center w-full"
-                aria-pressed={current === index}
-                aria-controls="skill-sources skill-example"
-                onClick={() => select(index)}
-              >
-                <Icon aria-hidden="true" />
-                {name}
-                <ChevronRight className="ml-auto" aria-hidden="true" />
-              </button>
+              <Fragment key={name}>
+                <button
+                  className="flex items-center w-full"
+                  aria-pressed={current === index}
+                  aria-controls="skill-sources skill-example"
+                  onClick={() => select(index)}
+                >
+                  <Icon aria-hidden="true" />
+                  {name}
+                  <ChevronRight className="ml-auto" aria-hidden="true" />
+                </button>
+                {narrow && current === index && links}
+              </Fragment>
             )
           })}
-        </div>
-        <div className="skill-sources" id="skill-sources">
-          <span>
-            <CodeXml aria-hidden="true" /> GitHub
-          </span>
-          {active.items.map(({ name, source }) => (
-            <a key={name} href={source} target="_blank" rel="noreferrer">
-              {name}
-              <span className="sr-only"> source code on GitHub (opens in a new tab)</span>
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          ))}
         </div>
       </div>
       <div id="skill-example" className="skill-example" aria-live="polite">
@@ -105,26 +118,32 @@ export function Skills() {
               <button
                 key={i}
                 tabIndex={-1}
-                style={{ rotate: i * 60 + 'deg' }}
+                style={{ rotate: (i * 360) / skills.length + 'deg' }}
                 onClick={() => select(i)}
                 aria-label={skills[i].name}
                 aria-pressed={current === i}
               >
-                <Icon style={{ rotate: -i * 60 + 'deg' }} />
+                <Icon style={{ rotate: (-i * 360) / skills.length + 'deg' }} />
               </button>
             ))}
           </div>
-          <motion.div key={current} initial={{ scale: 0.94 }} animate={{ scale: 1 }} className="planet">
+          <motion.div
+            key={current}
+            initial={{ scale: 0.94 }}
+            animate={{ scale: 1 }}
+            className="planet"
+            data-many={active.items.length > 2}
+          >
             <Sun className="w-7" />
             <h3>{active.name}</h3>
             <p>
-              {active.items.map(({ name, source }) => (
+              {active.items.map(({ name, guide }) => (
                 <a
                   key={name}
-                  href={source}
+                  href={guide}
                   target="_blank"
                   rel="noreferrer"
-                  title={'View ' + name + ' on GitHub'}
+                  title={'Open the official ' + name + ' reference'}
                 >
                   {name}
                 </a>
@@ -132,8 +151,20 @@ export function Skills() {
             </p>
           </motion.div>
         </div>
-        <p>{active.example}</p>
+        <p>
+          {active.example}
+          {active.name === 'Fonts & Icons' && (
+            <>
+              {' '}
+              <button className="try-ticket" aria-haspopup="dialog" onClick={() => setPrinting(true)}>
+                Try Ticket press
+              </button>
+            </>
+          )}
+        </p>
+        {!narrow && links}
       </div>
+      {printing && <Activity name="ticket" dismiss={() => setPrinting(false)} />}
     </section>
   )
 }

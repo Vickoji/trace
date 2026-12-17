@@ -1,0 +1,96 @@
+@font-face {
+  font-family: TicketSerif;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
+}
+.ticket-lab {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ticket-lab canvas {
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 3px 5px #051d3433);
+}
+.ticket-lab label,
+.ticket-tools,
+.ticket-lab [role='group'],
+.ticket-lab button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ticket-lab label,
+.ticket-tools {
+  justify-content: space-between;
+  gap: 12px;
+}
+.ticket-lab input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--panel-line);
+  font-weight: 500;
+  height: 44px;
+  font-size: 16px;
+  padding-inline: 12px;
+  border-radius: 6px;
+}
+.ticket-lab button {
+  border: 1px solid var(--panel-line);
+  min-height: 44px;
+  border-radius: 30px;
+  padding-inline: 14px;
+  justify-content: center;
+}
+.ticket-lab button:hover {
+  border-color: currentColor;
+}
+.ticket-lab button[aria-pressed='true'],
+.ticket-lab .save-ticket {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+.ticket-lab .save-ticket {
+  padding-inline: 24px;
+}
+.ticket-lab i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  outline: 1px solid #ffffff70;
+}
+.ticket-lab [aria-label='Typeface'] button:nth-child(2) {
+  font-size: 21px;
+}
+@container (max-width: 580px) {
+  .ticket-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .ticket-lab button {
+    flex: auto;
+    font-size: 14px;
+    padding-inline: 4px;
+    gap: 4px;
+  }
+}
+@container (max-width: 355px) {
+  .ticket-lab label {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ticket-lab input {
+    flex: none;
+  }
+  .ticket-lab i {
+    width: 9px;
+    height: 9px;
+  }
+}

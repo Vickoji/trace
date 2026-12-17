@@ -204,8 +204,12 @@ export function useStory() {
     const tick = (time: number) => scroll?.raf(time * 1000)
     gsap.ticker.add(tick)
     const refresh = () => ScrollTrigger.refresh()
+    // Expanding a toolkit category on a phone changes where the gallery starts.
+    const size = new ResizeObserver(refresh)
+    size.observe(document.querySelector('#skills')!)
     document.fonts.ready.then(refresh)
     return () => {
+      size.disconnect()
       document.removeEventListener('click', anchorClick)
       gsap.ticker.remove(tick)
       scroll?.destroy()
@@ -218,7 +222,8 @@ export function useStory() {
     // On a direct visit the browser can look for the fragment before React has rendered it.
     const hash = location.hash
     const section = document.getElementById(hash.slice(1))
-    if (!section?.matches('main > section')) return
+    // A linked panel already positioned its trigger for when the dialog closes.
+    if (!section?.matches('main > section') || section.contains(document.activeElement)) return
     let active = true
     document.fonts.ready.then(() => {
       if (!active || location.hash !== hash) return
