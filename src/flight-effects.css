@@ -1,0 +1,124 @@
+.game .flight-stats,
+.game .flight-hud button,
+.game .flight-help,
+.flight-brief {
+  background: #091c35;
+  color: #fff;
+  box-shadow: 0 3px 0 #041228;
+}
+.game .flight-stats {
+  font-weight: 850;
+  font-size: clamp(16px, 1.6vw, 22px);
+}
+.game .flight-stats svg {
+  color: #ffcb55;
+}
+.game .flight-stats time {
+  color: #ffdd83;
+}
+.flight-brief {
+  position: relative;
+  box-sizing: border-box;
+  width: min(92vw, 35em);
+  border-radius: 12px;
+  padding: 1.65em 0.9em 0.85em;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(16px, 1.28vw, 21px);
+  font-weight: 550;
+  line-height: 1.42;
+}
+.game > .flight-brief {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(5dvh, env(safe-area-inset-bottom));
+}
+.flight-brief strong {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%) rotate(-2deg) skew(-9deg);
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  background: #ffcf5e;
+  color: #091c35;
+  padding: 0.22em 0.85em;
+  border: 2px solid;
+  box-shadow: 3px 3px 0 #f34b37;
+  text-transform: uppercase;
+  font-weight: 950;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.game .flight-brief p {
+  color: white;
+  font-size: inherit;
+  margin: 0;
+}
+.game .flight-brief p + p {
+  color: #ffdc86;
+  font-size: 0.95em;
+  font-weight: 650;
+  margin-top: 0.28em;
+}
+.game .game-overlay {
+  background: #041126dc;
+  overflow-y: auto;
+  padding-block: 10px;
+  align-content: safe center;
+}
+.game-overlay .flight-brief {
+  margin-top: 1em;
+}
+.game .game-overlay h3 {
+  transform: rotate(-2deg) skew(-7deg);
+  font-weight: 900;
+  color: #fff9ea;
+  font-size: clamp(34px, 6.5vw, 128px);
+  letter-spacing: -0.05em;
+  text-shadow: 0.04em 0.04em #eb4936;
+}
+.game .game-overlay .pill {
+  background: #ffcf5e;
+  color: #091c35;
+}
+.game .game-overlay .pill:hover {
+  background: #ffe4a6;
+}
+@media (max-width: 510px) {
+  .game .flight-stats {
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .game .flight-stats time {
+    padding-left: 10px;
+    min-width: 38px;
+  }
+}
+@media (max-height: 510px) {
+  .game .flight-brief {
+    font-size: 14px;
+    width: min(90vw, 40em);
+    padding: 1.4em 0.8em 0.55em;
+    line-height: 1.2;
+  }
+  .game > .flight-brief {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .game .flight-brief p + p {
+    font-size: 1em;
+  }
+  .game .game-overlay {
+    gap: 8px;
+  }
+  .game .game-overlay .pill {
+    margin-top: 4px;
+    height: 44px;
+  }
+  .game .flight-back {
+    padding: 6px;
+  }
+}

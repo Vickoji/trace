@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   build: {
     rolldownOptions: {
+      input: { portfolio: 'index.html', sky: 'sky/index.html' },
       output: {
         codeSplitting: {
           groups: [{ name: 'gsap', test: /node_modules[\\/]gsap[\\/]/ }],

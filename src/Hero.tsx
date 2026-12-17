@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Menu, MoonStar, Sun as Daylight, LoaderCircle, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { scenery, type useScene } from './scene'
+import { useMast } from './useMast'
 import { profile } from './profile'
-import { useAmbience } from './useAmbience'
 import { LogButton } from './TravelLog'
 import { Breeze, Plane, Sun } from './Design'
 
@@ -11,6 +11,7 @@ const links = ['About', 'Skills', 'Projects', 'Lab', 'Journey', 'Play']
 
 export function Navigation({ night, loading, toggle }: ReturnType<typeof useScene>) {
   const [open, setOpen] = useState(false)
+  const tucked = useMast(open)
   const [active, setActive] = useState('home')
   const [away, setAway] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -34,6 +35,7 @@ export function Navigation({ night, loading, toggle }: ReturnType<typeof useScen
   return (
     <header
       data-section={active}
+      data-tucked={tucked}
       className={`mast ${away || open ? 'solid' : ''}`}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
@@ -101,6 +103,7 @@ export function Navigation({ night, loading, toggle }: ReturnType<typeof useScen
           <motion.nav
             key="menu"
             id="mobile-nav"
+            data-lenis-prevent
             aria-label="Mobile"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -118,26 +121,6 @@ export function Navigation({ night, loading, toggle }: ReturnType<typeof useScen
         )}
       </AnimatePresence>
     </header>
-  )
-}
-
-export function Sound() {
-  const { available, playing, toggle } = useAmbience()
-  if (!available) return null
-  return (
-    <button
-      className={`audio flex items-center gap-2.5 ${playing ? 'playing' : ''}`}
-      aria-pressed={playing}
-      onClick={toggle}
-      aria-label={playing ? 'Sound on' : 'Sound off'}
-    >
-      <span className="waves flex items-center" aria-hidden="true">
-        {[6, 13, 20, 11, 16, 7].map((height, i) => (
-          <i key={height} style={{ height, animationDelay: -i * 0.14 + 's' }} />
-        ))}
-      </span>
-      <span>Sound {playing ? 'on' : 'off'}</span>
-    </button>
   )
 }
 

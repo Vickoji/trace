@@ -1,0 +1,109 @@
+.audio.soundtrack {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  min-height: 44px;
+  background: #0b1e32b8;
+  font-weight: 610;
+}
+.audio.soundtrack:hover,
+.audio.soundtrack.playing {
+  background: var(--ink);
+}
+.audio.soundtrack button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 24px;
+  justify-content: center;
+}
+.sound-switch {
+  gap: 0.64em;
+  padding-inline: 1.1em 0.85em;
+  white-space: nowrap;
+}
+.track-picker {
+  position: relative;
+  min-width: 47px;
+  padding: 0 0.6em 0 0.44em;
+}
+.track-picker::before {
+  content: '';
+  background: #ffffff6e;
+  width: 1px;
+  position: absolute;
+  height: 19px;
+  left: 0;
+}
+.track-picker[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.soundtrack :is(.track-picker, .sound-switch):hover,
+.track-picker[aria-expanded='true'] {
+  color: var(--gold);
+}
+.mast.solid ~ main .audio.soundtrack.playing {
+  display: flex;
+  width: auto;
+}
+.mast.solid ~ main .audio.soundtrack.playing .sound-switch {
+  padding: 0;
+  width: 44px;
+}
+.track-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  background: var(--ink);
+  box-shadow: 0 8px 28px #00192f47;
+  padding: 6px;
+  border: 1px solid #ffffff80;
+  border-radius: 22px;
+  width: min(260px, 89vw);
+  text-shadow: none;
+}
+.audio.soundtrack .track-options button {
+  display: grid;
+  grid-template-columns: 24px 1fr 20px;
+  justify-content: start;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 10px 12px;
+  width: 100%;
+}
+.track-options :is(button:hover, button[aria-pressed='true']) {
+  background: #ffffff1a;
+}
+.track-options strong,
+.track-options small {
+  display: block;
+}
+.track-options strong {
+  font-size: 16px;
+  font-weight: 640;
+}
+.track-options small {
+  font-size: 13px;
+  font-weight: 450;
+}
+.track-options svg {
+  color: var(--gold);
+}
+@media (max-width: 380px) {
+  .audio.soundtrack .sound-switch {
+    padding-inline: 0.7em;
+    gap: 6px;
+  }
+  .track-picker {
+    min-width: 44px;
+    padding-inline: 0.5em;
+  }
+  .track-picker svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .sound-switch .waves i:nth-child(even) {
+    display: none;
+  }
+}

@@ -12,41 +12,59 @@ export const profile = {
   ],
 }
 
-// Examples from the public projects, without inferring personal proficiency.
+const portfolio = profile.github + '/trace/blob/main/'
+const thinkTrace = profile.github + '/Thinktrace/blob/main/'
+
+// Link to the implementation behind each example.
 export const skills = [
   {
     name: 'Programming Languages',
-    items: ['TypeScript', 'Python'],
+    items: [
+      { name: 'TypeScript', source: portfolio + 'src/profile.ts' },
+      { name: 'Python', source: thinkTrace + 'analysis/reasoning.ipynb' },
+    ],
     example:
       'TypeScript defines each project on this page. ThinkTrace uses Python to analyze reasoning data.',
   },
   {
     name: 'Frontend Development',
-    items: ['React', 'Next.js'],
+    items: [
+      { name: 'React', source: portfolio + 'src/Projects.tsx' },
+      { name: 'Next.js', source: thinkTrace + 'app/page.tsx' },
+    ],
     example:
       'React keeps the gallery in sync with your scroll. Next.js powers the ThinkTrace study guide.',
   },
   {
     name: 'Backend Development',
-    items: ['Supabase Auth'],
+    items: [{ name: 'Supabase Auth', source: thinkTrace + 'app/auth/actions.ts' }],
     example: 'ThinkTrace uses email sign-in codes to give each person a private practice space.',
   },
   {
     name: 'Databases',
-    items: ['SQL', 'Supabase'],
+    items: [
+      { name: 'SQL', source: thinkTrace + 'supabase/migrations/20261121000100_practice.sql' },
+      { name: 'Supabase', source: thinkTrace + 'app/workspace/lab/actions.ts' },
+    ],
     example: 'ThinkTrace stores answers and confidence ratings so people can revisit their reasoning.',
   },
   {
     name: 'Tools and Technologies',
-    items: ['GSAP', 'Web Audio'],
+    items: [
+      { name: 'GSAP', source: portfolio + 'src/motion.ts' },
+      { name: 'Web Audio', source: portfolio + 'src/useAmbience.ts' },
+    ],
     example:
       'GSAP moves the scenes as you scroll. Web Audio creates the breeze and birdsong in your browser.',
   },
   {
     name: 'Problem Solving',
-    items: ['Testing', 'Accessibility'],
+    items: [
+      { name: 'Testing', source: portfolio + 'tests/portfolio.spec.ts' },
+      { name: 'Accessibility', source: portfolio + 'src/preference.ts' },
+    ],
     example:
-      'Playwright checks how this site responds to keyboard navigation, touch and reduced motion.',
+      'Playwright tests keyboard and touch controls. The site adapts to your reduced motion setting.',
   },
 ]
 

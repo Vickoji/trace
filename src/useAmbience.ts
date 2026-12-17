@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { skyward } from './skyward'
+
+type Track = 'Meadow' | 'Skyward'
+
 // Voicings in D major, with a high note for each phrase.
 const chords = [
   [50, 57, 61, 66, 76],
@@ -8,12 +12,7 @@ const chords = [
   [43, 55, 59, 66, 74],
 ] as const
 
-function createAmbience() {
-  const context = new AudioContext()
-  const master = context.createGain()
-  master.gain.value = 0
-  master.connect(context.destination)
-
+function meadow(context: AudioContext, master: GainNode) {
   // Soft stereo wind, with a slow swell independent of the music.
   const noise = context.createBuffer(2, context.sampleRate * 6, context.sampleRate)
   for (let channel = 0; channel < noise.numberOfChannels; channel++) {
@@ -57,8 +56,9 @@ function createAmbience() {
 
   // Drive the score with the audio clock so suspension pauses scheduling too.
   let phrase = 0
+  let stopped = false
   function playPhrase() {
-    if (context.state === 'closed') return
+    if (stopped || context.state === 'closed') return
     const start = context.currentTime
     const [bass, ...notes] = chords[phrase % chords.length] ?? chords[0]
     const hz = (key: number) => 440 * 2 ** ((key - 69) / 12)
@@ -81,51 +81,104 @@ function createAmbience() {
   }
   playPhrase()
 
+  return () => {
+    stopped = true
+    wind.stop(context.currentTime + 0.2)
+    swell.stop(context.currentTime + 0.2)
+  }
+}
+
+function createPlayer() {
+  const context = new AudioContext()
+  const output = context.createGain()
+  output.gain.value = 0
+  output.connect(context.destination)
+  let song: { track: Track; mix: GainNode; stop: () => void } | undefined
   let pauseTimer: number | undefined
+
+  function select(track: Track) {
+    if (song?.track === track) return
+    const now = context.currentTime
+    if (song) {
+      song.mix.gain.setTargetAtTime(0, now, 0.024)
+      song.stop()
+    }
+    const mix = context.createGain()
+    mix.gain.value = 0
+    mix.gain.setTargetAtTime(1, now, 0.06)
+    mix.connect(output)
+    const stop = track === 'Meadow' ? meadow(context, mix) : skyward(context, mix)
+    song = { track, mix, stop }
+  }
+
   return {
+    select,
     async setActive(active: boolean) {
       window.clearTimeout(pauseTimer)
-      master.gain.setTargetAtTime(active ? 1 : 0, context.currentTime, active ? 0.32 : 0.065)
+      output.gain.setTargetAtTime(active ? 1 : 0, context.currentTime, active ? 0.07 : 0.026)
       if (active) {
         await context.resume()
       } else {
-        pauseTimer = window.setTimeout(() => void context.suspend(), 500)
+        pauseTimer = window.setTimeout(() => void context.suspend().catch(() => {}), 190)
       }
     },
     dispose() {
       window.clearTimeout(pauseTimer)
-      void context.close()
+      song?.stop()
+      void context.close().catch(() => {})
     },
   }
 }
 
 export function useAmbience() {
-  const scene = useRef<ReturnType<typeof createAmbience> | null>(null)
+  const player = useRef<ReturnType<typeof createPlayer> | null>(null)
   const [available, setAvailable] = useState(typeof AudioContext !== 'undefined')
   const [playing, setPlaying] = useState(false)
+  const [track, setTrack] = useState<Track>(() => {
+    try {
+      if (localStorage.getItem('trace.soundtrack') === 'Skyward') return 'Skyward'
+    } catch {
+      /* This visit only. */
+    }
+    return 'Meadow'
+  })
 
-  function onUnavailable() {
-    scene.current?.dispose()
-    scene.current = null
+  function unavailable() {
+    player.current?.dispose()
+    player.current = null
     setPlaying(false)
     setAvailable(false)
   }
 
-  function toggle() {
+  function play(next: Track) {
     if (!available) return
     try {
-      scene.current ??= createAmbience()
-      scene.current.setActive(!playing).catch(onUnavailable)
-      setPlaying(!playing)
+      player.current ??= createPlayer()
+      player.current.select(next)
+      player.current.setActive(!document.hidden).catch(unavailable)
     } catch {
-      onUnavailable()
+      unavailable()
+      return
     }
+    setPlaying(true)
+    setTrack(next)
+    try {
+      localStorage.setItem('trace.soundtrack', next)
+    } catch {
+      /* Audio still works without storage. */
+    }
+  }
+
+  function toggle() {
+    if (!playing) return play(track)
+    void player.current?.setActive(false)
+    setPlaying(false)
   }
 
   useEffect(() => {
     if (!playing) return
     function onVisibilityChange() {
-      scene.current?.setActive(!document.hidden).catch(onUnavailable)
+      player.current?.setActive(!document.hidden).catch(unavailable)
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
@@ -133,10 +186,10 @@ export function useAmbience() {
 
   useEffect(() => {
     return () => {
-      scene.current?.dispose()
-      scene.current = null
+      player.current?.dispose()
+      player.current = null
     }
   }, [])
 
-  return { playing, toggle, available }
+  return { playing, toggle, available, track, play }
 }

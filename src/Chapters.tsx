@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   Braces,
   Check,
+  ChevronRight,
+  CodeXml,
   Database,
   Download,
   Lightbulb,
@@ -19,6 +21,7 @@ import { FieldNotes } from './FieldNotes'
 import { Postcard } from './Postcard'
 import { scenery } from './scene'
 import { journey, profile, skills } from './profile'
+import './toolkit.css'
 
 export function About({ night }: { night: boolean }) {
   return (
@@ -45,9 +48,7 @@ export function About({ night }: { night: boolean }) {
         </h2>
         {profile.about.map((line) => (
           <p className="thought" key={line}>
-            {line.split(' ').map((word, i) => (
-              <span key={i}>{word} </span>
-            ))}
+            {line}
           </p>
         ))}
         <FieldNotes />
@@ -74,17 +75,30 @@ export function Skills() {
                 key={name}
                 className="flex items-center w-full"
                 aria-pressed={current === index}
+                aria-controls="skill-sources skill-example"
                 onClick={() => select(index)}
               >
                 <Icon aria-hidden="true" />
                 {name}
-                <ArrowUpRight className="ml-auto" />
+                <ChevronRight className="ml-auto" aria-hidden="true" />
               </button>
             )
           })}
         </div>
+        <div className="skill-sources" id="skill-sources">
+          <span>
+            <CodeXml aria-hidden="true" /> GitHub
+          </span>
+          {active.items.map(({ name, source }) => (
+            <a key={name} href={source} target="_blank" rel="noreferrer">
+              {name}
+              <span className="sr-only"> source code on GitHub (opens in a new tab)</span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </div>
-      <div className="skill-example" aria-live="polite">
+      <div id="skill-example" className="skill-example" aria-live="polite">
         <div className="system">
           <div className="orbit">
             {symbols.map((Icon, i) => (
@@ -100,20 +114,25 @@ export function Skills() {
               </button>
             ))}
           </div>
-          <motion.div
-            key={current}
-            initial={{ scale: 0.85, opacity: 0.1 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="planet"
-          >
+          <motion.div key={current} initial={{ scale: 0.94 }} animate={{ scale: 1 }} className="planet">
             <Sun className="w-7" />
             <h3>{active.name}</h3>
-            <p>{active.items.join(' · ')}</p>
+            <p>
+              {active.items.map(({ name, source }) => (
+                <a
+                  key={name}
+                  href={source}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={'View ' + name + ' on GitHub'}
+                >
+                  {name}
+                </a>
+              ))}
+            </p>
           </motion.div>
         </div>
-        <motion.p key={current} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          {active.example}
-        </motion.p>
+        <p>{active.example}</p>
       </div>
     </section>
   )

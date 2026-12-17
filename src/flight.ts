@@ -39,19 +39,94 @@ export function updateFlight(run: Flight, elapsed: number, climbing: boolean) {
   while (run.trail.length && run.trail[0].time < run.time - 1.2) run.trail.shift()
 }
 
+// A folded jet with swept wings, a compass star and a trailing scarf.
+const ink = '#101d39'
+const paper: [Path2D, string, number][] = [
+  [new Path2D('M-17 0 -43 -39 -15 -34 61 -4 Z'), '#fffdf4', 3],
+  [new Path2D('M-43 -39 -29 -36 -13 -9 -20 -6Z'), '#ee382f', 0],
+  [new Path2D('M-30 -30 14 -11 3 -10Z'), '#72cbe9', 0],
+  [new Path2D('M-46 -14 61 -4 -17 16 -38 6Z'), '#38538e', 3],
+  [new Path2D('M-46 -14 61 -4 -32 -2Z'), '#ccf4ff', 2.8],
+  [new Path2D('M-28 -2 61 -4 -29 31 -51 26Z'), '#fffdf4', 3],
+  [new Path2D('M-26 0 14 -1 -34 11Z'), '#97d5ef', 0],
+  [new Path2D('M-51 26 -45 18 -24 22 61 -4 -29 31Z'), '#ee382f', 0],
+  [new Path2D('M-28 -2 61 -4 -29 31 -51 26Z'), '', 3],
+  [new Path2D('M-15 1 -12 9 -3 10 -12 13 -14 21 -17 14 -26 12 -18 9Z'), '#ffcc3e', 1.8],
+]
+
+function drawJet(c: CanvasRenderingContext2D, phase: number) {
+  // The scarf unfurls from the tail, with the widest ripples at its loose end.
+  c.save()
+  c.translate(-31, -3)
+  c.fillStyle = '#ff4135'
+  c.strokeStyle = ink
+  c.lineWidth = 2.6
+  c.beginPath()
+  for (const side of [-1, 1]) {
+    for (let i = 0; i <= 24; i++) {
+      const t = side < 0 ? i / 24 : 1 - i / 24
+      const sway = Math.sin(phase - t * 8) * (t * 8 + 2)
+      c.lineTo(-79 * t, -10 * t + sway + (7 - t * 3) * side)
+    }
+    if (side < 0) c.lineTo(-68, -9 + Math.sin(phase - 6.9) * 9)
+  }
+  c.closePath()
+  c.fill()
+  c.stroke()
+  c.restore()
+  for (const [path, color, thickness] of paper) {
+    if (color) {
+      c.fillStyle = color
+      c.fill(path)
+    }
+    if (thickness) {
+      c.lineWidth = thickness
+      c.strokeStyle = ink
+      c.stroke(path)
+    }
+  }
+}
+
+function drawBurst(c: CanvasRenderingContext2D, t: number, radius: number) {
+  c.globalAlpha = Math.min(1, (1 - t) * 2)
+  c.save()
+  for (let i = 0; i < 16; i++) {
+    c.rotate(Math.PI / 8)
+    const distance = radius * (0.6 + Math.sqrt(t) * 1.2)
+    c.fillStyle = i % 2 ? '#fffbe0' : '#ffbe23'
+    c.beginPath()
+    c.moveTo(distance, -3)
+    c.lineTo(distance + radius * (i % 2 ? 0.42 : 0.88), 0)
+    c.lineTo(distance, 3)
+    c.fill()
+  }
+  c.restore()
+  c.translate(0, -radius * (1.14 + t))
+  c.rotate(-0.12)
+  c.transform(1, 0, -0.18, 1, 0, 0)
+  c.font = `1000 ${Math.max(30, radius * 0.8)}px DM, sans-serif`
+  c.textAlign = 'center'
+  c.lineWidth = 7
+  c.strokeStyle = ink
+  c.strokeText('+1!', 0, 0)
+  c.fillStyle = '#ffe665'
+  c.fillText('+1!', 0, 0)
+}
+
 export function drawFlight(
   context: CanvasRenderingContext2D,
   run: Flight,
   w: number,
   h: number,
   reduced: boolean,
+  idleTime = 0,
 ) {
   const c = context
   // Keep the plane clear of the score and timer even on landscape phones.
   const top = Math.max(58, h * 0.11)
   const height = h - top - Math.max(40, h * 0.11)
   const px = w * planeX
-  const py = top + run.y * height
+  const py = top + run.y * height + Math.sin(idleTime * 2.4) * 4
   const radius = Math.max(24, Math.min(height * 0.088, w * 0.095, 70))
   c.clearRect(0, 0, w, h)
   c.save()
@@ -61,16 +136,25 @@ export function drawFlight(
     // Each sample drifts at the same speed as the rings.
     c.beginPath()
     for (const pos of run.trail) c.lineTo(px - (run.time - pos.time) * speed * w, top + pos.y * height)
-    c.strokeStyle = '#fffdf2cd'
-    c.lineWidth = 2.6
-    c.setLineDash([6, 9])
+    c.strokeStyle = '#4ddfff88'
+    c.lineWidth = 9
     c.stroke()
-    c.setLineDash([])
-    for (let i = 1; i <= 18; i++) {
-      const x = w * (1.1 - ((i * 0.77 + run.time * (0.28 + 0.04 * (i % 4))) % 1.2))
-      const y = h * ((i * 0.38) % 1)
-      c.fillStyle = '#fffefa70'
-      c.fillRect(x, y, 16 + i, 1.3)
+    c.strokeStyle = '#fffef8e0'
+    c.lineWidth = 3
+    c.stroke()
+    if (run.time > 0) {
+      // Taper the speed lines and cluster them at the edges of the frame.
+      for (let i = 1; i <= 28; i++) {
+        const x = w * (1.2 - ((i * 0.77 + run.time * (0.56 + 0.09 * (i % 4))) % 1.3))
+        const y = h * (i % 2 ? 1 - ((i * 0.38) % 0.32) : (i * 0.13) % 0.32)
+        const length = w * (0.03 + (i % 5) * 0.03)
+        c.fillStyle = i % 3 ? '#fffdfa9c' : '#83e8ff70'
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(x + length, y - 1.4)
+        c.lineTo(x + length, y + 1.4)
+        c.fill()
+      }
     }
   }
 
@@ -81,22 +165,15 @@ export function drawFlight(
     c.save()
     c.translate(x, y)
     if (gate.collected) {
-      const t = (run.time - gate.collected) / 0.65
-      if (t < 1 && !reduced) {
-        c.globalAlpha = 1 - t
-        for (let i = 0; i < 12; i++) {
-          c.rotate(Math.PI / 6)
-          c.fillStyle = i % 2 ? '#fff6d4' : '#ffb332'
-          c.fillRect(radius * (0.6 + 1.4 * t), 0, 10, 4)
-        }
-      }
+      const t = (run.time - gate.collected) / 0.62
+      if (t < 1 && !reduced) drawBurst(c, t, radius)
     } else {
       c.beginPath()
       c.ellipse(0, 0, radius * 0.72, radius, 0, 0, 2 * Math.PI)
       c.lineWidth = Math.max(8, radius * 0.24)
-      c.strokeStyle = '#663b11'
+      c.strokeStyle = ink
       c.stroke()
-      c.lineWidth -= 2.8
+      c.lineWidth -= 3.2
       c.strokeStyle = '#ffb428'
       c.stroke()
       c.lineWidth *= 0.45
@@ -119,20 +196,6 @@ export function drawFlight(
   c.rotate(run.velocity * 1.18)
   const scale = Math.min(1.25, Math.max(0.55, Math.min(w / 710, h / 580)))
   c.scale(scale, scale)
-  c.lineWidth = 2.6
-  c.strokeStyle = '#102b41'
-  for (const [path, color] of paper) {
-    c.fillStyle = color
-    c.fill(path)
-    c.stroke(path)
-  }
+  drawJet(c, reduced ? 0 : (run.time + idleTime) * 10)
   c.restore()
 }
-
-// The folded edges stay crisp at any pixel ratio.
-const paper: [Path2D, string][] = [
-  [new Path2D('M-45 -25 L52 -3 L-34 7 L-39 24 L-19 12 L-4 26 L52 -3 L-18 -3 Z'), '#fffdf2'],
-  [new Path2D('M-39 24 L-33 -3 L52 -3 L-24 7 Z'), '#86b7dc'],
-  [new Path2D('M-24 7 L52 -3 L-4 26 Z'), '#fffdf2'],
-  [new Path2D('M-45 -25 L52 -3 L-33 -3 Z'), '#fffdf2'],
-]

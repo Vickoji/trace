@@ -1,8 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Circle, Pause, Play, RotateCcw, Trophy, X } from 'lucide-react'
+import { Circle, Pause, Play, RotateCcw, Trophy, X, Zap } from 'lucide-react'
 import { useTravel } from './travel'
 import { useReducedMotion } from './preference'
 import { createFlight, drawFlight, duration, total, updateFlight } from './flight'
+
+import './flight-effects.css'
+
+function Instructions() {
+  return (
+    <div className="flight-brief">
+      <strong>
+        <Zap size={18} fill="currentColor" /> How to play
+      </strong>
+      <p>
+        <span className="keyboard-tip">Hold Space or click and hold to climb. </span>
+        <span className="touch-tip">Press and hold to climb. </span>
+        Release to glide.
+      </p>
+      <p>
+        Fly through {total} rings in {duration} seconds.
+      </p>
+    </div>
+  )
+}
 
 function previousBest() {
   try {
@@ -47,8 +67,8 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
       last = 0
     let w = 0,
       h = 0
-    function render() {
-      drawFlight(ctx, game, w, h, reduced)
+    function render(idleTime = 0) {
+      drawFlight(ctx, game, w, h, reduced, idleTime)
       if (sky.current && !reduced) sky.current.style.translate = `${(-11 * game.time) / duration}% 0`
     }
     function resize() {
@@ -92,6 +112,14 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
     }
     if (mode === 'ready' || mode === 'flying') canvas.focus({ preventScroll: true })
     else ref.current?.querySelector<HTMLButtonElement>('.game-overlay button')?.focus()
+    function hover(now: number) {
+      if (now - last > 32) {
+        render(now / 1000)
+        last = now
+      }
+      frame = requestAnimationFrame(hover)
+    }
+    if (mode === 'ready' && !reduced) frame = requestAnimationFrame(hover)
     if (mode === 'flying') frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
@@ -169,12 +197,14 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
           <X size={22} />
         </button>
       </div>
-      {mode === 'ready' || mode === 'flying' ? (
+      {mode === 'ready' && <Instructions />}
+      {mode === 'flying' && seconds > duration - 3 && (
         <div className="flight-help">
           <span className="keyboard-tip">Hold Space to climb. Release to glide.</span>
           <span className="touch-tip">Hold to climb. Release to glide.</span>
         </div>
-      ) : (
+      )}
+      {covered && (
         <div className="game-overlay">
           {mode === 'landed' ? (
             <>
@@ -190,6 +220,7 @@ export default function FlightGame({ artwork, onExit }: { artwork: string; onExi
           ) : (
             <>
               <h3>Flight paused</h3>
+              <Instructions />
               <button className="pill" onClick={() => setMode('flying')}>
                 Resume <Play />
               </button>

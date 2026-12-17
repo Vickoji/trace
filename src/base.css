@@ -70,6 +70,7 @@ section:focus {
   z-index: 30;
   transition:
     background 0.35s,
+    translate 0.28s ease,
     box-shadow 0.35s;
 }
 .mast-inner {
@@ -593,4 +594,20 @@ h1 {
     overflow: auto;
     overscroll-behavior: contain;
   }
+}
+
+.mast[data-tucked='true']:not(:has(:focus-visible)) {
+  translate: 0 calc(-100% + 3px);
+  box-shadow: none;
+}
+.mast[data-tucked='true'] .progress {
+  top: auto;
+  bottom: 0;
+}
+.mast:has(:focus-visible) {
+  transition: none;
+}
+#mobile-nav .log-button {
+  justify-content: flex-start;
+  min-height: 50px;
 }

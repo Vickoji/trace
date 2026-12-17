@@ -1,0 +1,78 @@
+.skill-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.2em;
+  padding-top: 0.65em;
+  font-size: clamp(14px, 1.28vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.skill-sources > span,
+.skill-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: 44px;
+}
+.skill-sources svg {
+  width: 1em;
+  height: 1em;
+}
+.skill-sources > span svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.skill-sources a,
+.planet a {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.skill-sources a:hover,
+.planet a:hover {
+  text-decoration-thickness: 2px;
+}
+.skills .planet {
+  position: relative;
+}
+.skills .planet p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.8em;
+  font-weight: 550;
+  font-size: clamp(14px, 1.16vw, 22px);
+}
+.planet a {
+  line-height: 1.8;
+}
+@media (max-width: 355px), (min-width: 741px) and (max-width: 800px) {
+  .skills .planet {
+    gap: 4px;
+  }
+}
+@media (min-width: 741px) and (min-aspect-ratio: 3 / 2) {
+  .skills .skill-list {
+    margin-top: 2vw;
+  }
+  .skills .skill-list button {
+    padding-block: 0.76em;
+  }
+}
+@media (max-width: 740px) {
+  .skill-list button svg:last-child {
+    rotate: 90deg;
+  }
+  .skills.spread {
+    padding-top: 84px;
+    gap: 28px;
+  }
+}
+@media (max-width: 370px) {
+  .skill-sources {
+    column-gap: 0.8em;
+  }
+  .skill-sources > span svg {
+    display: none;
+  }
+}

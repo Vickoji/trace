@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
-import { Hero, Navigation, Sound } from './Hero'
+import { Hero, Navigation } from './Hero'
 import './base.css'
 import { About, Skills, Journey, Contact } from './Chapters'
 import { TravelLog } from './TravelLog'
@@ -11,6 +11,7 @@ import { Projects } from './Projects'
 import { useStory } from './motion'
 import './chapters.css'
 import './scene.css'
+import { Sound } from './Sound'
 import { useScene } from './scene'
 
 function Portfolio() {

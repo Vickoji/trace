@@ -1,14 +1,15 @@
 import { lazy, Suspense, useState } from 'react'
-import { Layers, Puzzle, Send } from 'lucide-react'
+import { CircleHelp, Layers, Puzzle, Send, Telescope } from 'lucide-react'
 import { Label, Plane } from './Design'
 import { scenery } from './scene'
+import { Panel } from './Panel'
 import { Activity } from './Activities'
 import './playground.css'
 
 const FlightGame = lazy(() => import('./FlightGame'))
 
 export function Playground({ night }: { night: boolean }) {
-  const [game, setGame] = useState<'flight' | 'pairs' | 'puzzle'>()
+  const [game, setGame] = useState<'flight' | 'pairs' | 'puzzle' | 'help'>()
   const artwork = night ? scenery.night.coast : scenery.day.coast
   const dismiss = () => setGame(undefined)
   return (
@@ -29,6 +30,12 @@ export function Playground({ night }: { night: boolean }) {
           <Plane onPlay={() => setGame('flight')} />
         </div>
         <div className="more-games">
+          <button aria-haspopup="dialog" onClick={() => setGame('help')}>
+            <CircleHelp /> How to play
+          </button>
+          <a href="./sky/">
+            <Telescope /> Starfall
+          </a>
           <button aria-haspopup="dialog" onClick={() => setGame('pairs')}>
             <Layers /> Memory pairs
           </button>
@@ -48,7 +55,42 @@ export function Playground({ night }: { night: boolean }) {
           <FlightGame artwork={artwork} onExit={dismiss} />
         </Suspense>
       )}
-      {game && game !== 'flight' && <Activity name={game} dismiss={dismiss} />}
+      {game === 'help' && (
+        <Panel title="How to play" dismiss={dismiss}>
+          <div className="game-guide">
+            <h4>
+              <Send />
+              Paper Flight
+            </h4>
+            <p>
+              Hold Space or press and hold the sky to climb. Release to glide. Steer through 12 rings in
+              30 seconds. Press P or tap Pause for a break.
+            </p>
+            <h4>
+              <Telescope />
+              Starfall
+            </h4>
+            <p>
+              Drag left or right or use the arrow keys. Catch gold stars for one point and blue stars for
+              three. Turn your catch into a constellation after the round.
+            </p>
+            <h4>
+              <Layers />
+              Memory pairs
+            </h4>
+            <p>Flip two cards at a time. Find all six matching pairs in as few moves as you can.</p>
+            <h4>
+              <Puzzle />
+              Scene puzzle
+            </h4>
+            <p>
+              Select two tiles to swap their places. Use Preview for a peek at the finished scene. You
+              can move between cards or tiles with the arrow keys and select with Space.
+            </p>
+          </div>
+        </Panel>
+      )}
+      {game && game !== 'flight' && game !== 'help' && <Activity name={game} dismiss={dismiss} />}
     </section>
   )
 }

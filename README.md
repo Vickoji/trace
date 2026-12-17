@@ -1,6 +1,6 @@
 # Vickoji · Interactive portfolio
 
-A single-page illustrated portfolio built with React, TypeScript, Vite, Tailwind CSS, GSAP ScrollTrigger, Lenis and Motion. Canvas draws the leaves and fireflies. Web Audio synthesizes the opt-in soundtrack locally. No API, database, analytics or credentials are required.
+An illustrated portfolio and a companion game built with React, TypeScript, Vite, Tailwind CSS, GSAP ScrollTrigger, Lenis and Motion. Canvas draws the leaves and fireflies. Web Audio synthesizes the opt-in soundtrack locally. No API, database, analytics or credentials are required.
 
 ## Run locally
 
@@ -11,16 +11,20 @@ npm ci
 npm run dev
 ```
 
-`npm run build` type-checks the app and produces a static `dist/` folder. Use `npm run preview` to serve that build. The production build uses relative asset paths so that it can run under the GitHub Pages project path `/trace/`. The navigation uses fragment identifiers.
+`npm run build` type-checks the app and produces a static `dist/` folder. Use `npm run preview` to serve that build. The production build uses relative asset paths so that it can run under the GitHub Pages project path `/trace/`. The portfolio uses fragment identifiers. Starfall has its own entry point at `/trace/sky/` so it loads only when opened.
 
 ## Explore the site
 
-The moon button switches the meadow, study, train and coast illustrations to nighttime. The browser remembers the choice in local storage.
+The moon button switches the meadow, study, train and coast illustrations to nighttime. The browser remembers the choice in local storage. The header hides as you scroll down or pause away from the top. Scroll up, move the pointer near the top edge or tab to a navigation link to reveal it.
 
+- Use the music note beside **Sound** to play Meadow (soft chords and birdsong) or Skyward (original orchestral music with strings, brass and drums). The player remembers your choice, starts muted on every visit and pauses when the tab is hidden.
+- Choose a category in the [Project toolkit](https://vickoji.github.io/trace/#skills). Each technology links to its implementation on GitHub.
+- Scroll through [Selected work](https://vickoji.github.io/trace/#projects), swipe horizontally or use the arrow keys. Each project settles into view as you scroll. Open a project to try a sample reasoning question or a six-key instrument. Answers and melodies stay in memory until the dialog closes.
 - Open **Read field notes** in [About](https://vickoji.github.io/trace/#about) for sketches of the drifting leaves, synthesized birdsong and scrolling gallery. Turn the pages with the arrow keys or the on-screen buttons. Each page links to the relevant code.
-- Open a project to try a sample reasoning question or a six-key instrument. Answers and melodies stay in memory until the dialog closes.
 - Open the [Creative lab](https://vickoji.github.io/trace/#lab) from the navigation. Select an experiment directly, or cycle through the handheld previews and choose **Run**. Trail finder compares breadth-first and depth-first search across an editable map. Loop studio plays an eight-step pattern and exports one cycle as a 44.1 kHz WAV. Mountain press generates a seeded landscape and saves a 1920 × 1080 PNG.
-- In [Play](https://vickoji.github.io/trace/#play), select **Start flight** or the paper plane. Hold Space, Arrow Up, a mouse button or a fingertip on the scene to climb. Release to glide. Collect up to 12 rings in 30 seconds. Press P to pause or Escape to exit. The game loads on demand and saves your best score in this browser.
+- In [Play](https://vickoji.github.io/trace/#play), open **How to play** for the four game guides or select **Start flight** to fly the scarf-trailing jet. Hold Space, Arrow Up, a mouse button or a fingertip on the scene to climb. Release to glide. Collect up to 12 rings in 30 seconds. Press P to pause or Escape to exit. The game loads on demand and saves your best score in this browser.
+- In [Starfall](https://vickoji.github.io/trace/sky/), steer with your pointer, touch or the arrow keys for 30 seconds. Gold stars score one point and blue stars score three. Press P or Escape to pause. After the round, **Draw your sky** maps up to 12 catches to a constellation. Use **Draw freely** to start a blank sky anytime.
+- Add stars by tapping or pressing the arrow keys and Space. **Play melody** sounds each star in order, with pitch determined by height. **Save PNG** exports a 1920 × 1080 illustrated scene. **Copy link** includes the star positions and name in the URL fragment. Anyone with the link can see them. The browser stores the last nonempty drawing and your best score locally.
 - **Memory pairs** challenges you to match six pairs in as few moves as possible. **Scene puzzle** lets you swap two tiles at a time to put three different landscapes back together. Arrow keys move between cards or tiles. Space and Enter select them.
 - Open **Travel log** on the home screen or press Ctrl+K or Command+K. Choose a stamp to visit the corresponding chapter. The Wallpapers tab offers downloadable artwork, including phone versions of both meadow scenes. Collect any three of nine stamps to unlock the observatory wallpaper and the Summit postcard. Stamps and best scores stay in the browser.
 - Choose **Make a postcard** in [Contact](https://vickoji.github.io/trace/#contact). Pick a scene, write a greeting and save a 1560 × 1040 PNG. The message stays on the device.
@@ -41,4 +45,4 @@ npx playwright install chromium
 npm test
 ```
 
-Tests run against a production build on port 4173. Playwright uses `CHROMIUM_PATH`, system Chromium at `/usr/bin/chromium`, or its bundled Chromium. The suite checks navigation, project scrolling and swipes, keyboard focus, dialogs, sound, the toolkit, image loading, responsive widths, reduced motion, the scene switch, clipboard copying, both project demos, field note navigation, all three games, the lab controls, travel log navigation, stamp persistence, wallpaper and PNG downloads, WAV output and automated axe scans. Reduced motion uses native scrolling and a stacked gallery.
+Tests run against a production build on port 4173. Playwright uses `CHROMIUM_PATH`, system Chromium at `/usr/bin/chromium`, or its bundled Chromium. The suite checks navigation, project scrolling and swipes, keyboard focus, dialogs, sound, the toolkit, image loading, responsive widths, reduced motion, the scene switch, clipboard copying, both project demos, field note navigation, all four games, shared constellation links, the lab controls, travel log navigation, stamp persistence, wallpaper and PNG downloads, WAV output and automated axe scans. Reduced motion uses native scrolling and a stacked gallery.

@@ -49,11 +49,10 @@ function storytelling() {
   })
   gsap.from('.intro > *', {
     y: 16,
-    opacity: 0,
     duration: 0.65,
     stagger: 0.09,
     ease: 'power3.out',
-    clearProps: 'opacity,transform',
+    clearProps: 'transform',
   })
   gsap.to('.landscape', {
     scale: 1.14,
@@ -63,7 +62,6 @@ function storytelling() {
   })
   gsap.to('.intro', {
     '--shift': '-100px',
-    opacity: 0,
     scrollTrigger: scrub('.hero', 'top top', '60% top'),
   })
   gsap.to('.hero .flight', {
@@ -82,21 +80,9 @@ function storytelling() {
     { scale: 1.2, yPercent: -6 },
     { scale: 1.08, yPercent: 3, ease: 'none', scrollTrigger: scrub('.about') },
   )
-  document.querySelectorAll('.thought').forEach((p) => {
-    gsap.from(p.children, {
-      opacity: 0.26,
-      stagger: 0.1,
-      ease: 'none',
-      scrollTrigger: scrub(p, 'top 90%', 'bottom 70%'),
-    })
-  })
-  document.querySelectorAll('h2').forEach((heading) => {
-    gsap.from(heading, {
-      clipPath: 'inset(0% 0% 100% 0%)',
-      y: 25,
-      ease: 'none',
-      scrollTrigger: scrub(heading, 'top 99%', 'top 78%'),
-    })
+  // Keep the full text readable even when a visitor stops mid-scroll.
+  document.querySelectorAll('h2, .thought').forEach((element) => {
+    gsap.from(element, { y: 18, ease: 'none', scrollTrigger: scrub(element, 'top bottom', 'top 70%') })
   })
   gsap.to('.day', {
     '--wash': '100%',
@@ -104,12 +90,10 @@ function storytelling() {
   })
   gsap.from('.system', {
     scale: 0.74,
-    opacity: 0,
     scrollTrigger: scrub('.skills', 'top 85%', 'top 20%'),
   })
   gsap.from('.skill-list button', {
     x: -25,
-    opacity: 0,
     stagger: 0.16,
     scrollTrigger: scrub('.skill-list', 'top 96%', 'bottom 91%'),
   })
@@ -136,7 +120,6 @@ function storytelling() {
   document.querySelectorAll('.path li').forEach((point) => {
     gsap.from(point.querySelector('.station'), {
       x: 16,
-      opacity: 0.24,
       scrollTrigger: scrub(point, 'top 86%', 'top 54%'),
     })
     gsap.from(point.querySelector('.pin'), {
@@ -160,7 +143,6 @@ function storytelling() {
   })
   gsap.from('.invitation > :not(h2)', {
     y: 36,
-    opacity: 0,
     stagger: 0.15,
     scrollTrigger: scrub('.contact', 'top 75%', 'bottom bottom'),
   })

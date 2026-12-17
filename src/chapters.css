@@ -372,13 +372,12 @@ dialog {
   background: var(--paper);
   overscroll-behavior: contain;
 }
-dialog[open] {
+dialog[open]:where(:not(.game)) {
   animation: appear 0.35s ease-out;
 }
 @keyframes appear {
   from {
-    opacity: 0.2;
-    transform: translateY(25px) scale(0.97);
+    transform: translateY(14px) scale(0.99);
   }
 }
 dialog::backdrop {
@@ -509,7 +508,8 @@ dt {
 .contact::before {
   content: '';
   background:
-    linear-gradient(to right, #07172b88, transparent), linear-gradient(transparent 67%, #06131fc2);
+    linear-gradient(to right, #07172b88, transparent),
+    linear-gradient(transparent 52%, #06131f83 68%, #06131fc2);
   z-index: -1;
 }
 .invitation {
@@ -673,7 +673,7 @@ footer a:hover {
     font-size: 13px;
   }
   .contact::before {
-    background: linear-gradient(#06131f44, #06131f66 65%, #06131f88);
+    background: linear-gradient(#06131f44, #06131fa1 65%, #06131f88);
   }
   footer {
     font-size: 13px;
