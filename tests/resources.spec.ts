@@ -9,7 +9,7 @@ test('each toolkit resource has an official guide, its own license and a project
 }) => {
   await page.goto('/#skills')
   const groups = page.locator('.skill-list button')
-  await expect(groups).toHaveCount(7)
+  await expect(groups).toHaveCount(8)
   const names: string[] = []
   for (const category of await groups.all()) {
     await category.click()
@@ -31,7 +31,7 @@ test('each toolkit resource has an official guide, its own license and a project
       expect(urls[2]).toMatch(/^https:\/\/github.com\/Vickoji\/(Thinktrace|trace)\/blob\/main\//)
     }
   }
-  expect(new Set(names).size).toBe(19)
+  expect(new Set(names).size).toBe(22)
   await expect(page.getByRole('link', { name: 'Fraunces official Font' })).toHaveAttribute(
     'href',
     'https://fonts.google.com/specimen/Fraunces',
@@ -55,7 +55,7 @@ test('search the resource library, bookmark, export, and recover on a small phon
   await opener.click()
   const dialog = page.getByRole('dialog', { name: 'Resource library' })
   const search = dialog.getByRole('searchbox')
-  await expect(dialog.getByRole('listitem')).toHaveCount(19)
+  await expect(dialog.getByRole('listitem')).toHaveCount(22)
   await search.fill('no matching resource')
   await expect(dialog.getByRole('button', { name: 'Export links' })).toBeDisabled()
   await dialog.getByText('Show all resources').click()

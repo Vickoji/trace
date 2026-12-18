@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Label, Sun } from './Design'
 import { Activity, experiments } from './Activities'
-import { usePanelLink } from './Panel'
 import './lab.css'
 
 const menu = [
@@ -148,10 +147,6 @@ type LabName = (typeof menu)[number]['id']
 export function Lab() {
   const [selection, setSelection] = useState(0)
   const [playing, open] = useState<LabName>()
-  const ticket = usePanelLink('#ticket', () => {
-    setSelection(menu.findIndex((item) => item.id === 'ticket'))
-    open('ticket')
-  })
   const active = menu[selection].id
   const current = experiments[active].title
   const step = (n: number) => setSelection((index) => (index + n + menu.length) % menu.length)
@@ -167,7 +162,7 @@ export function Lab() {
         {menu.map(({ id, description }, i) => (
           <button
             key={id}
-            ref={id === 'ticket' ? ticket : undefined}
+            data-activity={id}
             aria-haspopup="dialog"
             data-current={selection === i}
             onPointerEnter={() => setSelection(i)}

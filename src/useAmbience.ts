@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { rainfall } from './rainfall'
 import { skyward } from './skyward'
 
-type Track = 'Meadow' | 'Skyward'
+const tracks = { Meadow: meadow, Skyward: skyward, Rainfall: rainfall }
+type Track = keyof typeof tracks
+const defaultVolume = 80
 
 // Voicings in D major, with a high note for each phrase.
 const chords = [
@@ -88,11 +91,13 @@ function meadow(context: AudioContext, master: GainNode) {
   }
 }
 
-function createPlayer() {
+function createPlayer(volume: number) {
   const context = new AudioContext()
   const output = context.createGain()
   output.gain.value = 0
-  output.connect(context.destination)
+  const level = context.createGain()
+  level.gain.value = volume / defaultVolume
+  output.connect(level).connect(context.destination)
   let song: { track: Track; mix: GainNode; stop: () => void } | undefined
   let pauseTimer: number | undefined
 
@@ -107,12 +112,15 @@ function createPlayer() {
     mix.gain.value = 0
     mix.gain.setTargetAtTime(1, now, 0.06)
     mix.connect(output)
-    const stop = track === 'Meadow' ? meadow(context, mix) : skyward(context, mix)
+    const stop = tracks[track](context, mix)
     song = { track, mix, stop }
   }
 
   return {
     select,
+    adjust(value: number) {
+      level.gain.setTargetAtTime(value / defaultVolume, context.currentTime, 0.018)
+    },
     async setActive(active: boolean) {
       window.clearTimeout(pauseTimer)
       output.gain.setTargetAtTime(active ? 1 : 0, context.currentTime, active ? 0.07 : 0.026)
@@ -136,12 +144,32 @@ export function useAmbience() {
   const [playing, setPlaying] = useState(false)
   const [track, setTrack] = useState<Track>(() => {
     try {
-      if (localStorage.getItem('trace.soundtrack') === 'Skyward') return 'Skyward'
+      const saved = localStorage.getItem('trace.soundtrack')
+      if (saved === 'Skyward' || saved === 'Rainfall') return saved
     } catch {
       /* This visit only. */
     }
     return 'Meadow'
   })
+  const [volume, setVolume] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('trace.volume') ?? defaultVolume)
+      if (Number.isInteger(saved) && saved >= 0 && saved <= 100) return saved
+    } catch {
+      /* This visit only. */
+    }
+    return defaultVolume
+  })
+
+  function adjust(value: number) {
+    setVolume(value)
+    player.current?.adjust(value)
+    try {
+      localStorage.setItem('trace.volume', String(value))
+    } catch {
+      /* The in-memory setting still applies. */
+    }
+  }
 
   function unavailable() {
     player.current?.dispose()
@@ -153,7 +181,7 @@ export function useAmbience() {
   function play(next: Track) {
     if (!available) return
     try {
-      player.current ??= createPlayer()
+      player.current ??= createPlayer(volume)
       player.current.select(next)
       player.current.setActive(!document.hidden).catch(unavailable)
     } catch {
@@ -177,12 +205,22 @@ export function useAmbience() {
 
   useEffect(() => {
     if (!playing) return
+    const scene = document.documentElement.dataset
+    function syncWeather() {
+      if (track === 'Rainfall' && !document.hidden) scene.rain = 'true'
+      else delete scene.rain
+    }
     function onVisibilityChange() {
+      syncWeather()
       player.current?.setActive(!document.hidden).catch(unavailable)
     }
+    syncWeather()
     document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
-  }, [playing])
+    return () => {
+      delete scene.rain
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [playing, track])
 
   useEffect(() => {
     return () => {
@@ -191,5 +229,5 @@ export function useAmbience() {
     }
   }, [])
 
-  return { playing, toggle, available, track, play }
+  return { playing, toggle, available, track, play, volume, adjust }
 }

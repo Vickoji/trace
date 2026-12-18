@@ -26,6 +26,7 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
   }, [])
   return (
     <dialog
+      className="project-details"
       ref={ref}
       aria-labelledby="case-title"
       data-lenis-prevent
@@ -34,13 +35,15 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
         if (event.target === event.currentTarget) dismiss()
       }}
     >
-      <article>
-        <button className="close round" aria-label="Close project" onClick={dismiss}>
+      <div className="project-heading">
+        <h3 id="case-title">{title(project)}</h3>
+        <button className="round" aria-label="Close project" onClick={dismiss}>
           <X />
         </button>
+      </div>
+      <article>
         <img src={project.image} alt={project.alt} />
         <div className="case-content">
-          <h3 id="case-title">{title(project)}</h3>
           <p>{project.description || 'Placeholder artwork. Project details will be added here.'}</p>
           <ProjectDemo project={project} />
           <dl>

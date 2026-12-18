@@ -119,3 +119,92 @@
   color: #ffdb7e;
   text-decoration: underline;
 }
+.project-demo.demo-sky {
+  --panel: #0c203a;
+  --text: #fff9ec;
+  color-scheme: dark;
+}
+.demo-sky h4 svg {
+  color: var(--gold);
+}
+.star-chart {
+  position: relative;
+  height: clamp(192px, 30vw, 245px);
+  margin-block: 16px 8px;
+  background:
+    radial-gradient(ellipse at bottom left, #8465a969, transparent 56%),
+    linear-gradient(#060f2d, #163263 68%, #ac7186);
+  border: 1px solid #91b6eb55;
+}
+.star-chart > svg {
+  width: 100%;
+  height: 100%;
+}
+.star-chart button {
+  position: absolute;
+  translate: -50% -50%;
+  width: 44px;
+  height: 44px;
+  color: #d6f3ff;
+  border-radius: 50%;
+}
+.star-chart button svg {
+  width: 28px;
+  filter: drop-shadow(0 0 6px #6dc9ff);
+}
+.star-chart button[aria-pressed='true'] {
+  color: #fff1b6;
+  background: radial-gradient(circle, #ffb155a1, transparent 70%);
+}
+.star-chart button[aria-pressed='true'] svg {
+  width: 39px;
+  filter: drop-shadow(0 0 6px #ffb155);
+}
+.star-chart button span {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 16px;
+  line-height: 16px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 11px;
+  color: #081932;
+  background: var(--gold);
+}
+.star-chart button:enabled:is(:focus-visible, :hover) {
+  transform: none;
+  background-color: #ffffff18;
+}
+.demo-sky .demo-response > div {
+  flex: 1 1 auto;
+}
+.demo-sky .demo-response a {
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 32px;
+  background: var(--gold);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 650;
+}
+.demo-sky .demo-response a[aria-disabled='true'] {
+  color: #d6e4ff;
+  background: #263d59;
+  cursor: default;
+}
+.demo-sky .demo-response a[href]:hover {
+  background: #ffe0a1;
+}
+@media (min-width: 448px) {
+  .demo-sky .demo-response > div {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 447px) {
+  .demo-sky .demo-response a {
+    width: 100%;
+  }
+}

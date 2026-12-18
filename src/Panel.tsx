@@ -1,28 +1,6 @@
-import { useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { useId, useState, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Check, CodeXml, Link2, X } from 'lucide-react'
 import './panel.css'
-
-// A shared activity link opens its panel and leaves the parent chapter
-// in the address bar so that closing and reloading return to that chapter.
-export function usePanelLink(hash: string, show: () => void) {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const open = useEffectEvent(show)
-  useLayoutEffect(() => {
-    function visit() {
-      const button = trigger.current
-      const section = button?.closest('section')
-      if (location.hash !== hash || !button || !section) return
-      history.replaceState(history.state, '', '#' + section.id)
-      button.scrollIntoView({ block: 'center' })
-      button.focus({ preventScroll: true })
-      open()
-    }
-    visit()
-    window.addEventListener('hashchange', visit)
-    return () => window.removeEventListener('hashchange', visit)
-  }, [hash])
-  return trigger
-}
 
 export function Panel({
   title,
@@ -62,5 +40,38 @@ export function Panel({
         {children}
       </article>
     </dialog>
+  )
+}
+
+export function ActivityLinks({ id, source }: { id: string; source: string }) {
+  const [result, setResult] = useState('')
+  async function copy() {
+    const url = new URL('#' + id, location.origin + location.pathname)
+    try {
+      await navigator.clipboard.writeText(url.href)
+      setResult('Link copied')
+    } catch {
+      setResult(url.href)
+    }
+  }
+  const copied = result === 'Link copied'
+  return (
+    <div className="activity-links">
+      <a
+        className="activity-source"
+        href={'https://github.com/Vickoji/trace/blob/main/src/' + source}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <CodeXml size={18} /> View source
+      </a>
+      <button className="activity-source" onClick={copy}>
+        {copied ? <Check size={18} /> : <Link2 size={18} />}
+        {copied ? result : 'Copy link'}
+      </button>
+      <p aria-live="polite" className={copied || !result ? 'sr-only' : 'activity-url'}>
+        {result}
+      </p>
+    </div>
   )
 }

@@ -24,7 +24,12 @@ export function Playground({ night }: { night: boolean }) {
           Take the paper plane out over the coast. How many golden rings can you catch in 30 seconds?
         </p>
         <div className="flight-launch">
-          <button className="pill magnetic" aria-haspopup="dialog" onClick={() => setGame('flight')}>
+          <button
+            className="pill magnetic"
+            data-activity="flight"
+            aria-haspopup="dialog"
+            onClick={() => setGame('flight')}
+          >
             Start flight <Send size={18} />
           </button>
           <Plane onPlay={() => setGame('flight')} />
@@ -36,10 +41,10 @@ export function Playground({ night }: { night: boolean }) {
           <a href="./sky/">
             <Telescope /> Starfall
           </a>
-          <button aria-haspopup="dialog" onClick={() => setGame('pairs')}>
+          <button data-activity="pairs" aria-haspopup="dialog" onClick={() => setGame('pairs')}>
             <Layers /> Memory pairs
           </button>
-          <button aria-haspopup="dialog" onClick={() => setGame('puzzle')}>
+          <button data-activity="puzzle" aria-haspopup="dialog" onClick={() => setGame('puzzle')}>
             <Puzzle /> Scene puzzle
           </button>
         </div>

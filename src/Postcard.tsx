@@ -203,7 +203,12 @@ export function Postcard({ night }: { night: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button className="postcard-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button
+        className="postcard-open"
+        data-activity="postcard"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
         <MailPlus size={19} /> Make a postcard
       </button>
       {open && createPortal(<Composer night={night} dismiss={() => setOpen(false)} />, document.body)}

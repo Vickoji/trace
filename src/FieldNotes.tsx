@@ -112,6 +112,7 @@ export function FieldNotes() {
   return (
     <>
       <button
+        data-activity="notes"
         className="notes-trigger"
         aria-haspopup="dialog"
         onClick={() => {

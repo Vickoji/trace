@@ -1,6 +1,5 @@
-import { CodeXml } from 'lucide-react'
 import { lazy, Suspense } from 'react'
-import { Panel } from './Panel'
+import { ActivityLinks, Panel } from './Panel'
 import { useTravel } from './travel'
 
 export const experiments = {
@@ -30,14 +29,7 @@ export function Activity({ name, dismiss }: { name: keyof typeof experiments; di
       >
         <View onDiscover={() => collect(name)} />
       </Suspense>
-      <a
-        className="activity-source"
-        href={'https://github.com/Vickoji/trace/blob/main/src/' + source}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <CodeXml size={18} /> View source
-      </a>
+      <ActivityLinks id={name} source={source} />
     </Panel>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, Bookmark, Download, LibraryBig, Search } from 'lucide-react'
 import { downloadBlob } from './download'
-import { Panel, usePanelLink } from './Panel'
+import { Panel } from './Panel'
 import { skills, type Resource } from './profile'
 import { useTravel } from './travel'
 import './resources.css'
@@ -108,10 +108,9 @@ export function ResourceLibrary() {
     reset()
     setOpen(true)
   }
-  const trigger = usePanelLink('#resources', show)
   return (
     <>
-      <button ref={trigger} className="library-open" aria-haspopup="dialog" onClick={show}>
+      <button data-activity="resources" className="library-open" aria-haspopup="dialog" onClick={show}>
         <LibraryBig />
         Resource library <span>{entries.length}</span>
         <Search />

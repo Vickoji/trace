@@ -183,6 +183,21 @@ function cursorEffects() {
   }
 }
 
+// The same button handles clicks, shared activity URLs and trips from the map.
+// Restore the section URL so reloading after closing a panel returns to its chapter.
+function visitActivity() {
+  if (!location.hash || document.querySelector('dialog[open]')) return
+  const buttons = document.querySelectorAll<HTMLButtonElement>('main button[data-activity]')
+  const button = Array.from(buttons).find((item) => item.dataset.activity === location.hash.slice(1))
+  const section = button?.closest('section')
+  if (!button || !section) return
+  history.replaceState(history.state, '', '#' + section.id)
+  if (section.id === 'home') section.scrollIntoView()
+  else button.scrollIntoView({ block: 'center' })
+  button.focus({ preventScroll: true })
+  button.click()
+}
+
 export function useStory() {
   const reduced = useReducedMotion()
   useLayoutEffect(() => {
@@ -218,6 +233,11 @@ export function useStory() {
       ctx.revert()
     }
   }, [reduced])
+  useLayoutEffect(() => {
+    visitActivity()
+    window.addEventListener('hashchange', visitActivity)
+    return () => window.removeEventListener('hashchange', visitActivity)
+  }, [])
   useLayoutEffect(() => {
     // On a direct visit the browser can look for the fragment before React has rendered it.
     const hash = location.hash

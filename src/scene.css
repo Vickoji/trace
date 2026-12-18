@@ -160,3 +160,16 @@
     color: var(--paper);
   }
 }
+
+.hero .landscape img,
+.contact .night,
+.playground .coast,
+.rail img {
+  transition: filter 1.4s ease;
+}
+[data-rain='true'] :is(.hero .landscape img, .contact .night, .playground .coast, .rail img) {
+  filter: saturate(0.62) brightness(0.92) hue-rotate(9deg);
+}
+[data-scene='night'][data-rain='true'] .hero .landscape img {
+  filter: saturate(0.7) brightness(0.83);
+}

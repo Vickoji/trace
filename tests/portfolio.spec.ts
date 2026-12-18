@@ -49,7 +49,8 @@ test('intro, sound, chapters, gallery controls, keyboard focus and return', asyn
   await checkChapter(page, 'projects')
   await button('Next project').focus()
   await page.keyboard.press('Enter')
-  await expect(button('Next project')).toHaveAttribute('aria-disabled', 'true')
+  await expect(page.locator('.gallery-buttons span')).toHaveText('2 / 3')
+  await expect(button('Next project')).toHaveAttribute('aria-disabled', 'false')
   await expect(button('Next project')).toBeFocused()
   const cover = button('This portfolio View project')
   await cover.click()
@@ -88,7 +89,7 @@ test('touch navigation, scroll-driven gallery and motion change', async ({ brows
   await page.getByRole('navigation', { name: 'Mobile' }).getByText('Projects').tap()
   await checkChapter(page, 'projects')
   await page.evaluate(() => window.scrollBy(0, innerHeight))
-  await expect(page.locator('.gallery-buttons span')).toHaveText('2 / 2')
+  await expect(page.locator('.gallery-buttons span')).toHaveText('2 / 3')
   const cdp = await page.context().newCDPSession(page)
   for (const [x, type] of [
     [50, 'touchStart'],
@@ -98,7 +99,7 @@ test('touch navigation, scroll-driven gallery and motion change', async ({ brows
   ] as const) {
     await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 410 }] : [] })
   }
-  await expect(page.locator('.gallery-buttons span')).toHaveText('1 / 2')
+  await expect(page.locator('.gallery-buttons span')).toHaveText('1 / 3')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.projects')).toHaveClass(/stacked/)
   await expect(page.locator('.gallery-buttons')).toHaveCount(0)
@@ -109,7 +110,7 @@ test('reduced motion and accessibility', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.locator('.projects')).toHaveClass(/stacked/)
-  await expect(page.locator('.cover')).toHaveCount(2)
+  await expect(page.locator('.cover')).toHaveCount(3)
   await page.keyboard.press('Tab')
   await expect(page.getByText('Skip introduction')).toBeFocused()
   await page.keyboard.press('Enter')
@@ -412,6 +413,7 @@ test('travel log navigation and wallpaper gallery on a phone', async ({ page }) 
   await page.goto('/')
   await page.locator('.intro .log-button').click()
   const log = page.getByRole('dialog', { name: 'Travel log' })
+  await log.getByRole('button', { name: /Stamps/ }).click()
   await expect(log.getByRole('link')).toHaveCount(12)
   await log.getByText('Wallpapers').click()
   await expect(log.getByRole('link', { name: 'Phone size' })).toHaveAttribute(

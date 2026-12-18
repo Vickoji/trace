@@ -60,3 +60,46 @@
     display: none;
   }
 }
+.projects img[src$='/starfall.webp'] {
+  object-position: 86% 76%;
+}
+/* Keep the close control clear of the artwork and the playable examples. */
+dialog.project-details[open] {
+  --case-edge: clamp(22px, 3vw, 38px);
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  overflow: hidden;
+}
+.project-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(9px, 2vh, 20px) var(--case-edge);
+}
+.project-heading h3 {
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  font-weight: 650;
+}
+.project-heading button {
+  width: 44px;
+  flex: none;
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+}
+.project-details article {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.project-details .case-content {
+  padding: var(--case-edge);
+}
+.project-details .case-content a {
+  min-height: 44px;
+}
+.project-details .case-content > div {
+  flex-wrap: wrap;
+}

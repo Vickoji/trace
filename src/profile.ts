@@ -204,6 +204,39 @@ export const skills: { name: string; items: Resource[]; example: string }[] = [
       'Playwright tests keyboard and touch controls. The site adapts to your reduced motion setting.',
   },
   {
+    name: 'Web Graphics',
+    items: [
+      {
+        name: 'Canvas',
+        source: portfolio + 'src/PaletteStudio.tsx',
+        guide: 'https://html.spec.whatwg.org/multipage/canvas.html#pixel-manipulation',
+        material: 'Spec',
+        license: github + 'whatwg/html/blob/main/LICENSE',
+        terms: 'CC BY 4.0 · HTML text, BSD 3-Clause for source excerpts',
+        detail: 'Canvas pixel data · Reading colors from illustrations',
+      },
+      {
+        name: 'SVG',
+        source: portfolio + 'src/RouteMap.tsx',
+        guide: 'https://www.w3.org/TR/SVG2/paths.html',
+        material: 'Spec',
+        license: github + 'w3c/svgwg/blob/main/LICENSE.md',
+        terms: 'W3C Document License · SVG specification',
+        detail: 'SVG paths · Drawing the valley route map',
+      },
+      {
+        name: 'CSS Color',
+        source: portfolio + 'src/chapters.css',
+        guide: 'https://www.w3.org/TR/css-color-5/#color-mix',
+        material: 'Spec',
+        license: github + 'w3c/csswg-drafts/blob/main/LICENSE.md',
+        terms: 'W3C Software and Document License · CSS drafts',
+        detail: 'Mixing colors · Fading the page from cream to sky blue',
+      },
+    ],
+    example: 'SVG draws the route map. Canvas reads the color of each pixel in Palette studio.',
+  },
+  {
     name: 'Fonts & Icons',
     items: [
       font('DM Sans', 'src/base.css', 'DM Sans · Navigation, headings and body text'),
@@ -261,6 +294,17 @@ export const projects: Project[] = [
       'Reduced-motion mode',
     ],
     github: 'https://github.com/Vickoji/trace',
+  },
+  {
+    name: 'Starfall',
+    image: './images/starfall.webp',
+    alt: 'A black cat in a gold scarf watches the night sky beside a mountain observatory',
+    description:
+      'Catch falling stars with a paper plane, then turn your flight path into a constellation you can play. Higher stars play higher notes.',
+    technologies: ['React', 'TypeScript', 'Canvas', 'Web Audio'],
+    features: ['30-second flights', 'Constellation editor', 'Shareable melodies', 'PNG export'],
+    github: 'https://github.com/Vickoji/trace/tree/main/src/sky',
+    demo: './sky/',
   },
 ]
 

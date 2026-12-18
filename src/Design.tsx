@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from './preference'
+import { rainShower } from './rain'
 
 export function Sun({ className = '' }: { className?: string }) {
   return (
@@ -89,7 +90,11 @@ export function Breeze({ night = false }: { night?: boolean }) {
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
     const area = canvas?.parentElement
-    if (!canvas || !ctx || !area || reduced) return
+    if (!canvas || !ctx || !area) return
+    if (reduced) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      return
+    }
     let width = 0,
       height = 0,
       frame = 0,
@@ -119,11 +124,19 @@ export function Breeze({ night = false }: { night?: boolean }) {
       x = event.clientX - rect.left
       y = event.clientY - rect.top
     }
+    let rain: ReturnType<typeof rainShower> | undefined
     const draw = (now: number) => {
       const dt = Math.min((now - previous) / 1000, 0.05)
       previous = now
       time += dt
       ctx.clearRect(0, 0, width, height)
+      if (document.documentElement.dataset.rain) {
+        rain ??= rainShower()
+        rain(ctx, width, height, time)
+      } else drift(dt)
+      frame = requestAnimationFrame(draw)
+    }
+    const drift = (dt: number) => {
       for (const f of flakes) {
         const angle = time * f.size + 100 * f.phase
         const px = night
@@ -156,7 +169,6 @@ export function Breeze({ night = false }: { night?: boolean }) {
         ctx.fill()
         ctx.restore()
       }
-      frame = requestAnimationFrame(draw)
     }
     const update = () => {
       cancelAnimationFrame(frame)

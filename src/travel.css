@@ -29,6 +29,10 @@
 .log-button svg {
   transition: rotate 0.25s;
 }
+.log-button .folded-map {
+  width: 2.1em;
+  rotate: 4deg;
+}
 .log-button:hover svg {
   rotate: -14deg;
 }
@@ -47,7 +51,8 @@
 .log-tabs {
   display: flex;
   border-bottom: 1px solid var(--panel-line);
-  gap: clamp(16px, 4vw, 36px);
+  gap: clamp(11px, 4.2vw, 36px);
+  white-space: nowrap;
 }
 .log-tabs button {
   padding: 0.35em 0 0.7em;
@@ -306,5 +311,11 @@ body:has(dialog[open]) .log-notice {
   .log-bonus {
     margin-top: 0.25em;
     padding-top: 0.25em;
+  }
+}
+
+@media (max-width: 359px) {
+  .log-tabs {
+    font-size: 13px;
   }
 }

@@ -160,7 +160,7 @@ export function Hero({ night }: { night: boolean }) {
           <a className="pill explore magnetic" href="#projects">
             View projects <ArrowDown size={19} strokeWidth={2.1} />
           </a>
-          <LogButton />
+          <LogButton map />
         </div>
       </div>
       <Plane />

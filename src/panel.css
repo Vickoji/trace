@@ -66,3 +66,16 @@ dialog.panel {
 .activity-source:hover {
   text-decoration-color: #d57e12;
 }
+.activity-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.activity-url {
+  user-select: all;
+  overflow-wrap: anywhere;
+  width: 100%;
+  margin-top: 14px;
+  font-size: 14px;
+}

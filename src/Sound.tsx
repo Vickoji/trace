@@ -1,15 +1,16 @@
 import { useId, useRef, useState, useEffect } from 'react'
-import { ChevronUp, Music2, Trees, Swords, Check } from 'lucide-react'
+import { ChevronUp, Music2, Trees, Swords, Check, CloudRain, Volume2, VolumeX } from 'lucide-react'
 import { useAmbience } from './useAmbience'
 import './sound.css'
 
 const choices = [
   { title: 'Meadow', info: 'Soft chords and birdsong', Icon: Trees },
   { title: 'Skyward', info: 'Strings, brass and drums', Icon: Swords },
+  { title: 'Rainfall', info: 'Piano and gentle rain', Icon: CloudRain },
 ] as const
 
 export function Sound() {
-  const { available, playing, toggle, track, play } = useAmbience()
+  const { available, playing, toggle, track, play, volume, adjust } = useAmbience()
   const [open, setOpen] = useState(false)
   const id = useId()
   const control = useRef<HTMLDivElement>(null)
@@ -71,7 +72,7 @@ export function Sound() {
         <ChevronUp size={13} />
       </button>
       {open && (
-        <div className="track-options" role="group" aria-label="Soundtrack" id={id}>
+        <div className="track-options" role="group" aria-label="Soundtrack" data-lenis-prevent id={id}>
           {choices.map(({ title, info, Icon }) => (
             <button
               key={title}
@@ -92,6 +93,19 @@ export function Sound() {
               {title === track && <Check size={18} />}
             </button>
           ))}
+          <label className="track-volume">
+            {volume ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            Volume
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={volume}
+              aria-valuetext={volume + '%'}
+              onChange={(event) => adjust(event.currentTarget.valueAsNumber)}
+            />
+            <span aria-hidden="true">{volume}%</span>
+          </label>
         </div>
       )}
     </div>

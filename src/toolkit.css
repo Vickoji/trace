@@ -150,3 +150,59 @@
 .try-ticket:hover {
   text-decoration-thickness: 2px;
 }
+
+.skill-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem clamp(14px, 1.8vw, 40px);
+  margin-top: 1.25em;
+}
+.skill-actions .library-open {
+  margin-top: 0;
+}
+.palette-open {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 630;
+  letter-spacing: -0.02em;
+  font-size: clamp(15px, 1.23vw, 22px);
+  white-space: nowrap;
+}
+.palette-open svg {
+  width: 1.8em;
+  transition: rotate 0.35s ease;
+}
+.palette-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.palette-open:hover svg {
+  rotate: 40deg;
+}
+@media (min-width: 741px) and (max-width: 1080px), (max-width: 480px) {
+  .skill-actions {
+    margin-top: 12px;
+    column-gap: 12px;
+  }
+  .skill-actions .library-open,
+  .palette-open {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    gap: 0.35em;
+  }
+  .skill-actions .library-open {
+    padding-inline: 0.8em;
+  }
+  .skill-actions .library-open svg {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .palette-open,
+  .skill-actions .library-open {
+    font-size: 13px;
+  }
+}

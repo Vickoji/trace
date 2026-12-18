@@ -12,6 +12,7 @@ import {
   Download,
   Lightbulb,
   Link2,
+  PenTool,
   Server,
   Wrench,
 } from 'lucide-react'
@@ -22,6 +23,7 @@ import { Postcard } from './Postcard'
 import { scenery } from './scene'
 import { journey, profile, skills } from './profile'
 import { ResourceLinks, ResourceLibrary } from './Resources'
+import { PaletteButton } from './PaletteButton'
 import { Activity } from './Activities'
 import './toolkit.css'
 
@@ -65,7 +67,7 @@ function watchLayout(change: () => void) {
   return () => narrowScreen.removeEventListener('change', change)
 }
 
-const symbols = [Braces, AppWindow, Server, Database, Wrench, Lightbulb, CaseSensitive]
+const symbols = [Braces, AppWindow, Server, Database, Wrench, Lightbulb, PenTool, CaseSensitive]
 
 export function Skills() {
   const [current, select] = useState(0)
@@ -89,7 +91,10 @@ export function Skills() {
       <div>
         <Label>02 / Skills</Label>
         <h2 id="skill-title">Project toolkit.</h2>
-        <ResourceLibrary />
+        <div className="skill-actions">
+          <ResourceLibrary />
+          <PaletteButton />
+        </div>
         <div className="skill-list" role="group" aria-label="Skill categories">
           {skills.map(({ name }, index) => {
             const Icon = symbols[index]

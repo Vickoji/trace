@@ -1,0 +1,158 @@
+.valley {
+  margin-top: clamp(12px, 2.5vh, 24px);
+  position: relative;
+  aspect-ratio: 5/3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #b9d577;
+  isolation: isolate;
+}
+.valley-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.valley a {
+  position: absolute;
+  translate: -50% -50%;
+  width: 23%;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  outline: none;
+  font-size: clamp(13px, 2.6vw, 16px);
+  font-weight: 660;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.valley a span {
+  color: var(--ink);
+  background: #fff9e6;
+  border: 1.5px solid;
+  padding: 0.32em 0.85em;
+  border-radius: 30px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.valley a > svg {
+  position: absolute;
+  bottom: calc(50% + 0.3em);
+  width: 70%;
+  transition: translate 0.31s cubic-bezier(0.16, 0.93, 0.58, 1.7);
+  z-index: -1;
+}
+.valley a:is(:hover, :focus-visible) svg {
+  translate: 0 -7%;
+}
+.valley a:is(:hover, :focus-visible) span {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.valley a:focus-visible span {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+.map-footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: clamp(12px, 2.6vh, 28px);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+.map-footer .pill {
+  min-height: 44px;
+  gap: 0.55em;
+  flex: none;
+  padding: 0 1.2em;
+  font-size: 15px;
+}
+@media (max-width: 610px) {
+  .valley {
+    aspect-ratio: 1.22;
+  }
+  .valley a > svg {
+    width: 85%;
+  }
+  .valley a span {
+    padding-inline: 0.55em;
+  }
+  .map-footer,
+  .map-footer .pill {
+    font-size: 14px;
+  }
+}
+@media (max-width: 425px) {
+  .valley {
+    aspect-ratio: 1.02;
+  }
+  .map-footer {
+    gap: 9px;
+    flex-direction: column;
+  }
+  .map-footer .pill {
+    width: 100%;
+  }
+  .valley a > svg {
+    bottom: calc(50% + 0.52em);
+    width: 96%;
+  }
+}
+@media (max-width: 360px) {
+  .valley a span {
+    font-size: 12px;
+    padding-inline: 0.34em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .valley .blades {
+    transform-origin: 70px 36px;
+    animation: turn 18s linear infinite;
+  }
+}
+.map-stars {
+  display: none;
+}
+.map-sun {
+  transform-origin: 402px 58px;
+}
+@media (max-width: 610px) {
+  .map-sun {
+    scale: 1 0.73;
+  }
+}
+@media (max-width: 425px) {
+  .map-sun {
+    scale: 1 0.61;
+  }
+}
+[data-scene='night'] .map-stars {
+  display: inline;
+}
+[data-scene='night'] circle.map-sun {
+  display: none;
+}
+[data-scene='night'] #map-sky stop:first-child {
+  stop-color: #0f2148;
+}
+[data-scene='night'] #map-sky stop:last-child {
+  stop-color: #8c8bd9;
+}
+[data-scene='night'] #cloud-bank {
+  fill: #6682af;
+  opacity: 0.67;
+}
+[data-scene='night'] .map-terrain {
+  filter: hue-rotate(50deg) saturate(0.94) brightness(0.71);
+}
+[data-scene='night'] .valley a span {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: #fff9e6a6;
+}
+[data-scene='night'] .valley a:is(:hover, :focus-visible) span {
+  background: var(--gold);
+  color: var(--ink);
+}

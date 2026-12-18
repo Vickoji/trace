@@ -22,6 +22,7 @@ export const TravelContext = createContext<{
   collection: Stamp[]
   collect: (stamp: Stamp) => void
   openLog: () => void
+  openMap: () => void
 } | null>(null)
 
 export function useTravel() {

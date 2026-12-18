@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +23,8 @@ import {
 import { Panel } from './Panel'
 import { stamps, stops, TravelContext, unlockAt, useTravel, type Stamp } from './travel'
 import './travel.css'
+
+const RouteMap = lazy(() => import('./RouteMap'))
 
 const emblems = {
   notes: BookOpen,
@@ -51,16 +53,37 @@ const wallpapers: Wallpaper[] = [
 const observatory: Wallpaper = ['observatory', 'Above the clouds']
 const starfall: Wallpaper = ['starfall', 'Starfall', 'starfall-tall']
 
-export function LogButton() {
-  const { openLog, collection } = useTravel()
+export function LogButton({ map = false }: { map?: boolean }) {
+  const { openLog, openMap, collection } = useTravel()
   return (
     <button
       className="log-button"
       aria-haspopup="dialog"
-      onClick={openLog}
-      aria-keyshortcuts="Control+k Meta+k"
+      data-activity={map ? 'map' : undefined}
+      onClick={map ? openMap : openLog}
+      aria-keyshortcuts={map ? undefined : 'Control+k Meta+k'}
     >
-      <Map size={19} /> Travel log
+      {map ? (
+        <svg
+          className="folded-map"
+          aria-hidden="true"
+          viewBox="0 0 44 40"
+          fill="none"
+          stroke="#122c42"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        >
+          <path d="m2 14 13-6 14 5 11-4 2 22-13 5-15-5-12 6Z" fill="#fff3ba" />
+          <path d="m3 25 12-10 14 4 10-6 1 8-12 6-13-5-12 8Z" fill="#92cc74" stroke="none" />
+          <path d="m3 31 12-8 13 5 13-6v8l-12 5-15-5-11 5Z" fill="#83ceed" stroke="none" />
+          <path d="M15 9 14 31m15-16v21" opacity=".58" />
+          <path d="M31 1a8 8 0 0 1 8 8q0 5-8 14-8-9-8-14a8 8 0 0 1 8-8Z" fill="#fa6845" />
+          <circle cx="31" cy="9" r="3" stroke="none" fill="#fff9ed" />
+        </svg>
+      ) : (
+        <Map size={19} />
+      )}{' '}
+      Travel log
       {collection.length > 0 && (
         <span>
           {collection.length}
@@ -118,28 +141,42 @@ function Album({ scenes, bonus }: { scenes: Wallpaper[]; bonus: boolean }) {
   )
 }
 
-function Log({ dismiss }: { dismiss: () => void }) {
+type Page = 'map' | 'stamps'
+function Log({ start, dismiss }: { start: Page; dismiss: () => void }) {
   const { collection } = useTravel()
   const unlocked = collection.length >= unlockAt
   const complete = collection.length === stamps.length
   const scenes = [...wallpapers]
   if (unlocked) scenes.push(observatory)
   if (complete) scenes.push(starfall)
-  const [tab, setTab] = useState<'stamps' | 'gallery' | 'bonus'>('stamps')
+  const [tab, setTab] = useState<Page | 'gallery' | 'bonus'>(start)
   return (
     <Panel title="Travel log" dismiss={dismiss}>
       <div className="log-tabs">
+        <button aria-pressed={tab === 'map'} onClick={() => setTab('map')}>
+          Map
+        </button>
         <button aria-pressed={tab === 'stamps'} onClick={() => setTab('stamps')}>
           Stamps{' '}
           <span>
             {collection.length} / {stamps.length}
           </span>
         </button>
-        <button aria-pressed={tab !== 'stamps'} onClick={() => setTab('gallery')}>
+        <button aria-pressed={tab === 'gallery' || tab === 'bonus'} onClick={() => setTab('gallery')}>
           Wallpapers
         </button>
       </div>
-      {tab !== 'stamps' ? (
+      {tab === 'map' ? (
+        <Suspense
+          fallback={
+            <p className="panel-load" role="status">
+              Unfolding the map…
+            </p>
+          }
+        >
+          <RouteMap dismiss={dismiss} />
+        </Suspense>
+      ) : tab !== 'stamps' ? (
         <Album bonus={tab === 'bonus'} scenes={scenes} />
       ) : (
         <>
@@ -216,12 +253,16 @@ function loadStamps() {
 
 export function TravelLog({ children }: { children: ReactNode }) {
   const [collection, setCollection] = useState(loadStamps)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<Page>()
   const [notice, setNotice] = useState(false)
   const timer = useRef(0)
   const openLog = useCallback(() => {
     setNotice(false)
-    setOpen(true)
+    setOpen('stamps')
+  }, [])
+  const openMap = useCallback(() => {
+    setNotice(false)
+    setOpen('map')
   }, [])
   const collect = useCallback((id: Stamp) => {
     setCollection((list) => (list.includes(id) ? list : [...list, id]))
@@ -287,9 +328,9 @@ export function TravelLog({ children }: { children: ReactNode }) {
         ? 'Secret wallpaper unlocked'
         : 'Stamp collected · ' + collection.length + ' / ' + stamps.length
   return (
-    <TravelContext.Provider value={{ collection, collect, openLog }}>
+    <TravelContext.Provider value={{ collection, collect, openLog, openMap }}>
       {children}
-      {open && <Log dismiss={() => setOpen(false)} />}
+      {open && <Log start={open} dismiss={() => setOpen(undefined)} />}
       {notice && (
         <div role="status" className="log-notice">
           <span>
