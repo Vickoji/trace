@@ -1,0 +1,223 @@
+dialog.finder {
+  --rule: color-mix(in srgb, currentColor 18%, transparent);
+  width: min(94vw, 620px);
+  max-height: min(86dvh, 610px);
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 16px 60px #081d3345;
+}
+dialog.finder[open] {
+  display: flex;
+  flex-direction: column;
+}
+.find-field,
+.find-foot,
+.find-categories,
+.find-results a,
+.find-field button,
+.find-symbol {
+  display: flex;
+  align-items: center;
+}
+.find-field {
+  gap: 14px;
+  padding: 14px 15px 14px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.find-field > svg {
+  width: 22px;
+  flex: none;
+}
+.find-field input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  font-size: clamp(17px, 3.4vw, 22px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  height: 44px;
+}
+.find-field input::placeholder {
+  color: color-mix(in srgb, currentColor 74%, transparent);
+}
+.find-field:focus-within {
+  border-bottom-color: #db9124;
+}
+.find-field button,
+.find-symbol {
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+}
+.find-categories {
+  flex: none;
+  padding: 10px 22px;
+  gap: clamp(12px, 4vw, 25px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.find-categories button {
+  min-height: 38px;
+  border-bottom: 2px solid transparent;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  font-size: 15px;
+}
+.find-categories button[aria-pressed='true'] {
+  border-color: #dc922b;
+  font-weight: 770;
+}
+.find-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  min-height: 60px;
+  padding: 0 12px;
+}
+.find-results:empty {
+  min-height: 0;
+}
+.find-results a {
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  min-height: 66px;
+  line-height: 1.27;
+}
+.find-results a > svg {
+  margin-left: auto;
+  flex: none;
+}
+.find-results a:hover,
+.find-field button:hover,
+.find-symbol {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.find-results a[aria-selected='true'] {
+  background: #ffdf92;
+  color: var(--ink);
+}
+.find-results img,
+.find-symbol {
+  width: 62px;
+  height: 43px;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border: none;
+  border-radius: 6px;
+}
+.find-results img {
+  flex: none;
+}
+.find-results strong,
+.find-results small {
+  display: block;
+}
+.find-results strong {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 680;
+}
+.find-results small {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.find-foot {
+  justify-content: space-between;
+  padding: 14px 22px;
+  font-size: 14px;
+  border-top: 1px solid var(--rule);
+}
+.find-foot kbd {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 13px;
+}
+.find-foot kbd:not(:first-child) {
+  margin-left: 9px;
+}
+.find-foot kbd:nth-child(2) {
+  margin-left: 4px;
+}
+.find-empty {
+  text-align: center;
+  padding: 30px 8px;
+}
+.find-empty button {
+  font-weight: 660;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+@media (max-width: 530px) {
+  .find-field {
+    gap: 8px;
+    padding: 10px 9px 10px 15px;
+  }
+  .find-field input {
+    font-size: 16px;
+  }
+  .find-field > svg {
+    width: 18px;
+  }
+  .find-results {
+    padding: 0 6px;
+  }
+  .find-results a {
+    gap: 10px;
+    padding: 9px 10px;
+  }
+  .find-results img,
+  .find-symbol {
+    width: 44px;
+    height: 41px;
+  }
+  .find-results small {
+    font-size: 13px;
+  }
+  .find-results strong {
+    font-size: 16px;
+  }
+  .find-categories {
+    padding: 6px 12px;
+    gap: 12px;
+  }
+  .find-categories button {
+    font-size: 14px;
+  }
+  .find-foot {
+    padding: 10px 16px;
+  }
+  .find-foot span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .find-categories {
+    gap: 9px;
+    padding-inline: 10px;
+  }
+  .find-categories button {
+    font-size: 13px;
+  }
+  .find-field > svg {
+    display: none;
+  }
+}
+@media (max-height: 490px) {
+  dialog.finder {
+    max-height: 95dvh;
+  }
+  .find-foot {
+    display: none;
+  }
+  .find-field,
+  .find-categories {
+    padding-block: 4px;
+  }
+}

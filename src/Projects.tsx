@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from 'lucid
 import { useTravel } from './travel'
 import { useReducedMotion } from './preference'
 import { projects, type Project } from './profile'
+import { CopyLink } from './Panel'
 import { ProjectDemo } from './ProjectDemo'
 import { Label } from './Design'
 import { goTo, ScrollTrigger } from './motion'
@@ -21,9 +22,11 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const panel = ref.current!
+    const covers = panel.closest('.projects')!.querySelectorAll<HTMLButtonElement>('.cover')
+    covers[projects.indexOf(project)]?.focus({ preventScroll: true })
     panel.showModal()
     return () => panel.close()
-  }, [])
+  }, [project])
   return (
     <dialog
       className="project-details"
@@ -58,7 +61,7 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
             <dt>Key features</dt>
             <dd>{project.features?.join(' · ') || 'Coming soon'}</dd>
           </dl>
-          <div className="flex gap-6">
+          <div className="project-links flex gap-6">
             {project.github ? (
               <a href={project.github} target="_blank" rel="noreferrer">
                 GitHub <ArrowUpRight />
@@ -71,6 +74,7 @@ function Details({ project, dismiss }: { project: Project; dismiss: () => void }
                 Live demo <ArrowUpRight />
               </a>
             )}
+            <CopyLink id={'project/' + project.id} />
           </div>
         </div>
       </article>
@@ -88,13 +92,53 @@ export function Projects() {
   const [index, setIndex] = useState(0)
   const stacked = useReducedMotion() || projects.length === 1
 
-  function advance(direction: number) {
-    const next = index + direction
+  function showCover(next: number, immediate = false) {
     if (next < 0 || next >= projects.length || stacked) return
     const element = stage.current!
     const top = element.getBoundingClientRect().top + window.scrollY
-    goTo(top + scrollRange(element) * (hold + (travel * next) / (projects.length - 1)))
+    goTo(top + scrollRange(element) * (hold + (travel * next) / (projects.length - 1)), immediate)
   }
+
+  function advance(direction: number) {
+    showCover(index + direction)
+  }
+
+  // Position the reel before opening a shared project. Only the current
+  // cover is focusable, and the dialog returns to it when closed.
+  const followProject = useEffectEvent((next: number) => {
+    const cover = reel.current!.querySelectorAll<HTMLButtonElement>('.cover')[next]
+    if (stacked) cover.scrollIntoView({ block: 'center' })
+    else {
+      ScrollTrigger.refresh()
+      showCover(next, true)
+      setIndex(next)
+    }
+    history.replaceState(history.state, '', '#projects')
+    setSelected(projects[next])
+    collect('project')
+  })
+
+  useLayoutEffect(() => {
+    let mounted = true
+    function visit() {
+      const next = projects.findIndex(({ id }) => location.hash === '#project/' + id)
+      if (next < 0) return
+      document.fonts.ready.then(() => {
+        if (
+          mounted &&
+          location.hash === '#project/' + projects[next].id &&
+          !document.querySelector('dialog[open]')
+        )
+          followProject(next)
+      })
+    }
+    visit()
+    window.addEventListener('hashchange', visit)
+    return () => {
+      mounted = false
+      window.removeEventListener('hashchange', visit)
+    }
+  }, [])
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return

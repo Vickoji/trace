@@ -257,6 +257,7 @@ export const skills: { name: string; items: Resource[]; example: string }[] = [
 ]
 
 export type Project = {
+  id: string
   image: string
   alt: string
   name?: string
@@ -270,6 +271,7 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 'thinktrace',
     name: 'ThinkTrace',
     image: './images/cloud.webp',
     alt: 'An illustrated vintage computer floating between clouds',
@@ -280,6 +282,7 @@ export const projects: Project[] = [
     github: 'https://github.com/Vickoji/Thinktrace',
   },
   {
+    id: 'portfolio',
     name: 'This portfolio',
     image: './images/tape.webp',
     alt: 'A floating orange cassette player and headphones',
@@ -296,6 +299,7 @@ export const projects: Project[] = [
     github: 'https://github.com/Vickoji/trace',
   },
   {
+    id: 'starfall',
     name: 'Starfall',
     image: './images/starfall.webp',
     alt: 'A black cat in a gold scarf watches the night sky beside a mountain observatory',

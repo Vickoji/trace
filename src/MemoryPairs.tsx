@@ -87,10 +87,13 @@ export default function MemoryPairs({ onDiscover }: { onDiscover: () => void }) 
     setRevealed([])
     setPairs([...pairs, name])
     if (!pairs.length) onDiscover()
-    if (pairs.length + 1 === total && (!best || nextMoves < best)) {
-      setBest(nextMoves)
+    if (pairs.length + 1 === total) {
+      const stored = bestScore()
+      const record = Math.min(nextMoves, best || nextMoves, stored || nextMoves)
+      setBest(record)
+      if (record === stored) return
       try {
-        localStorage.setItem('trace.pairs.best', String(nextMoves))
+        localStorage.setItem('trace.pairs.best', String(record))
       } catch {
         // Play continues with a session score if storage is blocked.
       }

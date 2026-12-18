@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Menu, MoonStar, Sun as Daylight, LoaderCircle, X } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Mail,
+  Menu,
+  Search,
+  MoonStar,
+  Sun as Daylight,
+  LoaderCircle,
+  X,
+} from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { scenery, type useScene } from './scene'
 import { useMast } from './useMast'
 import { profile } from './profile'
+import { QuickFind } from './QuickFind'
 import { LogButton } from './TravelLog'
 import { Breeze, Plane, Sun } from './Design'
 
@@ -11,7 +22,41 @@ const links = ['About', 'Skills', 'Projects', 'Lab', 'Journey', 'Play']
 
 export function Navigation({ night, loading, toggle }: ReturnType<typeof useScene>) {
   const [open, setOpen] = useState(false)
+  const [finding, setFinding] = useState(false)
   const tucked = useMast(open)
+  const finder = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.key !== '/' ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.isComposing ||
+        event.defaultPrevented ||
+        event.repeat
+      )
+        return
+      if (
+        document.querySelector('dialog[open]') ||
+        (event.target instanceof Element &&
+          event.target.closest('input,textarea,select,[contenteditable]'))
+      )
+        return
+      event.preventDefault()
+      finder.current?.focus({ preventScroll: true })
+      finder.current?.click()
+    }
+    function resize() {
+      if (innerWidth > 800) setOpen(false)
+    }
+    window.addEventListener('resize', resize)
+    document.addEventListener('keydown', shortcut)
+    return () => {
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('keydown', shortcut)
+    }
+  }, [])
   const [active, setActive] = useState('home')
   const [away, setAway] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -33,94 +78,118 @@ export function Navigation({ night, loading, toggle }: ReturnType<typeof useScen
     setOpen(false)
   }
   return (
-    <header
-      data-section={active}
-      data-tucked={tucked}
-      className={`mast ${away || open ? 'solid' : ''}`}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
-          close()
-          trigger.current?.focus()
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close()
-      }}
-    >
-      <div className="progress" />
-      <div className="mast-inner flex items-center justify-between">
-        <a
-          className="brand inline-flex items-center"
-          href="#home"
-          onClick={close}
-          aria-label={profile.name + ' home'}
-        >
-          <Sun />
-          {profile.name}
-        </a>
-        <nav aria-label="Main" className="desktop-nav">
-          {links.map((link) => (
-            <a
-              key={link}
-              href={'#' + link.toLowerCase()}
-              aria-current={active === link.toLowerCase() ? 'location' : undefined}
-            >
-              {link}
-            </a>
-          ))}
-        </nav>
-        <div className="nav-actions flex gap-4 items-center">
-          <button
-            className="change-scene"
-            aria-label="Night mode"
-            aria-pressed={night}
-            aria-busy={loading}
-            title={night ? 'Switch to daylight' : 'Explore at night'}
-            onClick={(event) => {
-              close()
-              void toggle(event.currentTarget)
-            }}
+    <>
+      <header
+        data-section={active}
+        data-tucked={tucked}
+        className={`mast ${away || open ? 'solid' : ''}`}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) {
+            close()
+            trigger.current?.focus()
+          }
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) close()
+        }}
+      >
+        <div className="progress" />
+        <div className="mast-inner flex items-center justify-between">
+          <a
+            className="brand inline-flex items-center"
+            href="#home"
+            onClick={close}
+            aria-label={profile.name + ' home'}
           >
-            {loading ? <LoaderCircle className="animate-spin" /> : night ? <Daylight /> : <MoonStar />}
-          </button>
-          <a className="pill magnetic" href="#contact" onClick={close}>
-            Get in touch <ArrowUpRight size={18} />
+            <Sun />
+            {profile.name}
           </a>
-          <button
-            ref={trigger}
-            className="menu-toggle"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            key="menu"
-            id="mobile-nav"
-            data-lenis-prevent
-            aria-label="Mobile"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
+          <nav aria-label="Main" className="desktop-nav">
             {links.map((link) => (
-              <a key={link} href={'#' + link.toLowerCase()} onClick={close}>
+              <a
+                key={link}
+                href={'#' + link.toLowerCase()}
+                aria-current={active === link.toLowerCase() ? 'location' : undefined}
+              >
                 {link}
-                <ArrowUpRight />
               </a>
             ))}
-            <LogButton />
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
+          </nav>
+          <div className="nav-actions flex gap-4 items-center">
+            <button
+              ref={finder}
+              className="change-scene find-button"
+              aria-label="Quick find"
+              aria-keyshortcuts="/"
+              aria-haspopup="dialog"
+              title="Quick find (/)"
+              data-activity="find"
+              onClick={() => {
+                close()
+                setFinding(true)
+              }}
+            >
+              <Search />
+            </button>
+            <button
+              className="change-scene"
+              aria-label="Night mode"
+              aria-pressed={night}
+              aria-busy={loading}
+              title={night ? 'Switch to daylight' : 'Explore at night'}
+              onClick={(event) => {
+                close()
+                void toggle(event.currentTarget)
+              }}
+            >
+              {loading ? <LoaderCircle className="animate-spin" /> : night ? <Daylight /> : <MoonStar />}
+            </button>
+            <a className="pill magnetic" href="#contact" onClick={close} aria-label="Get in touch">
+              <span>Get in touch</span> <ArrowUpRight size={18} />
+              <Mail className="contact-icon" />
+            </a>
+            <button
+              ref={trigger}
+              className="menu-toggle"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+            >
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              key="menu"
+              id="mobile-nav"
+              data-lenis-prevent
+              aria-label="Mobile"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              {links.map((link) => (
+                <a key={link} href={'#' + link.toLowerCase()} onClick={close}>
+                  {link}
+                  <ArrowUpRight />
+                </a>
+              ))}
+              <LogButton
+                beforeOpen={() => {
+                  trigger.current?.focus({ preventScroll: true })
+                  close()
+                }}
+              />
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </header>
+      {finding && <QuickFind dismiss={() => setFinding(false)} />}
+    </>
   )
 }
 

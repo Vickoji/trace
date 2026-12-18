@@ -56,7 +56,8 @@ function Guide() {
         <h3>Draw a constellation</h3>
         <p>
           Start with your flight path or draw freely. Tap to add stars, or use the arrow keys and Space.
-          Add up to 36 stars.
+          Add up to 36 stars. Undo also restores a cleared sky. Use Ctrl or Command with Z to undo, and
+          add Shift to redo.
         </p>
         <h3>Hear your sky</h3>
         <p>
@@ -70,11 +71,13 @@ function Guide() {
 
 type Screen =
   { mode: 'home' | 'game' } | { mode: 'result'; round: Shower } | { mode: 'draw'; drawing: Drawing }
+function linkedScreen(): Screen {
+  const drawing = readSky(location.hash)
+  return drawing ? { mode: 'draw', drawing } : { mode: 'home' }
+}
+
 function Starfall() {
-  const [screen, setScreen] = useState<Screen>(() => {
-    const drawing = readSky(location.hash)
-    return drawing ? { mode: 'draw', drawing } : { mode: 'home' }
-  })
+  const [screen, setScreen] = useState<Screen>(linkedScreen)
   const [best, setBest] = useState(() => Number(stored('best')) || 0)
   const [last, setLast] = useState(() => readSky(stored('last')))
   const [sound] = useState(() => new SkySound())
@@ -85,8 +88,7 @@ function Starfall() {
   useEffect(() => () => sound.dispose(), [sound])
   useEffect(() => {
     function followLink() {
-      const drawing = readSky(location.hash)
-      if (drawing) setScreen({ mode: 'draw', drawing })
+      setScreen(linkedScreen())
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
@@ -121,7 +123,7 @@ function Starfall() {
     setScreen({ mode: 'draw', drawing })
   }
   function end(round: Shower) {
-    const record = Math.max(best, round.score)
+    const record = Math.max(best, round.score, Number(stored('best')) || 0)
     setBest(record)
     store('best', String(record))
     setScreen({ mode: 'result', round })

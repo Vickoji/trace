@@ -103,3 +103,23 @@ dialog.project-details[open] {
 .project-details .case-content > div {
   flex-wrap: wrap;
 }
+
+/* The sticky reel has no extra scroll room beneath its last line. */
+main:has(.audio.playing) .projects:not(.stacked) .screen {
+  padding-bottom: max(5svh, 74px);
+}
+.project-links {
+  align-items: center;
+  column-gap: clamp(14px, 3vw, 30px);
+  row-gap: 4px;
+}
+.project-links .activity-source {
+  margin: 0 0 0 auto;
+  font-size: inherit;
+  font-weight: inherit;
+}
+@media (max-width: 480px) {
+  .project-links .activity-source {
+    margin: 0;
+  }
+}

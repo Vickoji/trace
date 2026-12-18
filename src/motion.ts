@@ -9,14 +9,14 @@ export { ScrollTrigger }
 
 let scroll: Lenis | undefined
 
-export function goTo(target: number | HTMLElement) {
+export function goTo(target: number | HTMLElement, immediate = false) {
   if (!scroll) {
     window.scrollTo(0, typeof target === 'number' ? target : target.offsetTop)
     return
   }
   // Fonts and responsive images can change page height before Lenis' debounced resize.
   scroll.resize()
-  scroll.scrollTo(target, { duration: 1.05, easing: (t) => 1 - (1 - t) ** 4, force: true })
+  scroll.scrollTo(target, { immediate, duration: 1.05, easing: (t) => 1 - (1 - t) ** 4, force: true })
 }
 
 function anchorClick(event: MouseEvent) {
@@ -35,6 +35,8 @@ function anchorClick(event: MouseEvent) {
   if (!destination) return
   event.preventDefault()
   if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+  // Release the modal's focus trap before focusing a chapter from the map or search.
+  link.closest<HTMLDialogElement>('dialog[open]')?.close()
   destination.tabIndex = -1
   destination.focus({ preventScroll: true })
   goTo(destination)
@@ -187,15 +189,16 @@ function cursorEffects() {
 // Restore the section URL so reloading after closing a panel returns to its chapter.
 function visitActivity() {
   if (!location.hash || document.querySelector('dialog[open]')) return
-  const buttons = document.querySelectorAll<HTMLButtonElement>('main button[data-activity]')
-  const button = Array.from(buttons).find((item) => item.dataset.activity === location.hash.slice(1))
-  const section = button?.closest('section')
-  if (!button || !section) return
-  history.replaceState(history.state, '', '#' + section.id)
-  if (section.id === 'home') section.scrollIntoView()
-  else button.scrollIntoView({ block: 'center' })
+  const target = location.hash.startsWith('#resources/') ? 'resources' : location.hash.slice(1)
+  const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-activity]')
+  const button = Array.from(buttons).find((item) => item.dataset.activity === target)
+  if (!button) return
+  const section = button.closest('section')
+  if (section?.id === 'home') section.scrollIntoView()
+  else if (section) button.scrollIntoView({ block: 'center' })
   button.focus({ preventScroll: true })
   button.click()
+  history.replaceState(history.state, '', '#' + (section?.id ?? 'home'))
 }
 
 export function useStory() {
@@ -234,9 +237,21 @@ export function useStory() {
     }
   }, [reduced])
   useLayoutEffect(() => {
+    // A history change must not leave the previous chapter's dialog over the new one.
+    function closeOnNavigation() {
+      scroll?.reset()
+      const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+      if (!dialog) return
+      if (dialog.requestClose) dialog.requestClose()
+      else if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
+    }
     visitActivity()
+    window.addEventListener('popstate', closeOnNavigation)
     window.addEventListener('hashchange', visitActivity)
-    return () => window.removeEventListener('hashchange', visitActivity)
+    return () => {
+      window.removeEventListener('popstate', closeOnNavigation)
+      window.removeEventListener('hashchange', visitActivity)
+    }
   }, [])
   useLayoutEffect(() => {
     // On a direct visit the browser can look for the fragment before React has rendered it.

@@ -179,3 +179,80 @@
     border-radius: 36px;
   }
 }
+
+/* Keep the focused note clear of the panel's sticky title on short screens. */
+.panel:has(.loop-lab) {
+  scroll-padding-block: calc(50px + clamp(24px, 4.8vh, 44px)) 6px;
+}
+.loop-sounds,
+.loop-edits {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 3cqw, 20px);
+  font-size: clamp(14px, 3cqw, 16px);
+  font-weight: 625;
+}
+.loop-sounds {
+  margin-top: 12px;
+}
+.loop-sounds label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.loop-sounds select {
+  cursor: pointer;
+  padding: 0 0.45em;
+  height: 44px;
+  flex: 1;
+  background: var(--panel-paper);
+  color: inherit;
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+}
+.loop-edits {
+  border-top: 1px solid var(--panel-line);
+  padding-top: 8px;
+}
+.loop-edits p {
+  margin-right: auto;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+.loop-edits button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.loop-edits button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.loop-edits button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.loop-edits svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+@container (max-width: 415px) {
+  .loop-sounds label {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .loop-sounds select {
+    flex: none;
+  }
+}
+@container (max-width: 315px) {
+  .loop-edits svg {
+    display: none;
+  }
+  .loop-edits button {
+    min-width: 44px;
+  }
+}

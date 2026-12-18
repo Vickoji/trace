@@ -4,23 +4,13 @@ import { downloadBlob } from './download'
 import { Panel } from './Panel'
 import { skills, type Resource } from './profile'
 import { useTravel } from './travel'
+import { useSavedNames } from './saved'
 import './resources.css'
 
 const entries = skills.flatMap((category) =>
   category.items.map((item) => ({ ...item, category: category.name })),
 )
-const key = 'trace.resources'
-
-function loadSaved() {
-  try {
-    const names: unknown = JSON.parse(localStorage.getItem(key) || '[]')
-    if (Array.isArray(names))
-      return entries.filter((item) => names.includes(item.name)).map((item) => item.name)
-  } catch {
-    // Saving within the current visit still works when storage is blocked.
-  }
-  return []
-}
+const names = entries.map((item) => item.name)
 
 export function ResourceLinks({ item }: { item: Resource }) {
   return (
@@ -81,7 +71,7 @@ export function ResourceLibrary() {
   const { collect } = useTravel()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [saved, setSaved] = useState(loadSaved)
+  const [saved, save] = useSavedNames('trace.resources', names)
   const [onlySaved, setOnlySaved] = useState(false)
   const words = query.trim().toLowerCase().split(/\s+/)
   const matches = entries.filter((item) => {
@@ -91,21 +81,17 @@ export function ResourceLibrary() {
   })
 
   function toggle(name: string) {
-    const next = saved.includes(name) ? saved.filter((item) => item !== name) : [...saved, name]
-    setSaved(next)
-    if (next.length > saved.length) collect('resource')
-    try {
-      localStorage.setItem(key, JSON.stringify(next))
-    } catch {
-      /* Session only. */
-    }
+    const adding = !saved.includes(name)
+    if (save(name, adding) && adding) collect('resource')
   }
   function reset() {
     setQuery('')
     setOnlySaved(false)
   }
   function show() {
-    reset()
+    const requested = names.find((name) => location.hash === '#resources/' + encodeURIComponent(name))
+    setQuery(requested ?? '')
+    setOnlySaved(false)
     setOpen(true)
   }
   return (

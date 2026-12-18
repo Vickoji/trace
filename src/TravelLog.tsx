@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { Panel } from './Panel'
 import { stamps, stops, TravelContext, unlockAt, useTravel, type Stamp } from './travel'
+import { useSavedNames } from './saved'
 import './travel.css'
 
 const RouteMap = lazy(() => import('./RouteMap'))
@@ -53,14 +54,18 @@ const wallpapers: Wallpaper[] = [
 const observatory: Wallpaper = ['observatory', 'Above the clouds']
 const starfall: Wallpaper = ['starfall', 'Starfall', 'starfall-tall']
 
-export function LogButton({ map = false }: { map?: boolean }) {
+export function LogButton({ map = false, beforeOpen }: { map?: boolean; beforeOpen?: () => void }) {
   const { openLog, openMap, collection } = useTravel()
   return (
     <button
       className="log-button"
       aria-haspopup="dialog"
       data-activity={map ? 'map' : undefined}
-      onClick={map ? openMap : openLog}
+      onClick={() => {
+        beforeOpen?.()
+        if (map) openMap()
+        else openLog()
+      }}
       aria-keyshortcuts={map ? undefined : 'Control+k Meta+k'}
     >
       {map ? (
@@ -97,7 +102,8 @@ export function LogButton({ map = false }: { map?: boolean }) {
 function Album({ scenes, bonus }: { scenes: Wallpaper[]; bonus: boolean }) {
   const count = scenes.length
   const [current, select] = useState(bonus ? count - 1 : 0)
-  const [file, caption, portrait] = scenes[current]
+  const index = Math.min(current, count - 1)
+  const [file, caption, portrait] = scenes[index]
   const next = useCallback((step: number) => select((i) => (i + step + count) % count), [count])
   useEffect(() => {
     function navigate(event: KeyboardEvent) {
@@ -121,7 +127,7 @@ function Album({ scenes, bonus }: { scenes: Wallpaper[]; bonus: boolean }) {
           <ArrowLeft size={20} />
         </button>
         <span>
-          {current + 1} / {count}
+          {index + 1} / {count}
         </span>
         <button aria-label="Next wallpaper" onClick={() => next(1)}>
           <ArrowRight size={20} />
@@ -240,19 +246,9 @@ function Log({ start, dismiss }: { start: Page; dismiss: () => void }) {
   )
 }
 
-const key = 'trace.stamps'
-function loadStamps() {
-  try {
-    const list: unknown = JSON.parse(localStorage.getItem(key) || '[]')
-    if (Array.isArray(list)) return stamps.filter((item) => list.includes(item))
-  } catch {
-    /* Storage can be disabled. */
-  }
-  return []
-}
-
 export function TravelLog({ children }: { children: ReactNode }) {
-  const [collection, setCollection] = useState(loadStamps)
+  const [collection, save] = useSavedNames('trace.stamps', stamps)
+  const earned = useRef(false)
   const [open, setOpen] = useState<Page>()
   const [notice, setNotice] = useState(false)
   const timer = useRef(0)
@@ -264,12 +260,16 @@ export function TravelLog({ children }: { children: ReactNode }) {
     setNotice(false)
     setOpen('map')
   }, [])
-  const collect = useCallback((id: Stamp) => {
-    setCollection((list) => (list.includes(id) ? list : [...list, id]))
-  }, [])
+  const collect = useCallback(
+    (id: Stamp) => {
+      if (save(id)) earned.current = true
+    },
+    [save],
+  )
   // Starfall is a separate page. A saved score (including zero) marks a finished round.
   useEffect(() => {
-    function checkStarfall() {
+    function checkStarfall(event?: StorageEvent | PageTransitionEvent) {
+      if (event && 'key' in event && event.key !== 'trace.starfall.best') return
       try {
         if (localStorage.getItem('trace.starfall.best') !== null) collect('starfall')
       } catch {
@@ -284,15 +284,9 @@ export function TravelLog({ children }: { children: ReactNode }) {
       window.removeEventListener('storage', checkStarfall)
     }
   }, [collect])
-  const previous = useRef(collection)
   useEffect(() => {
-    if (previous.current === collection) return
-    previous.current = collection
-    try {
-      localStorage.setItem(key, JSON.stringify(collection))
-    } catch {
-      /* Session only */
-    }
+    if (!earned.current) return
+    earned.current = false
     // Wait until the activity has closed so the notice never interrupts a game.
     const modal = document.querySelector('dialog[open]')
     function show() {

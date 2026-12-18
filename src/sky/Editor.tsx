@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, Download, Link, Music2, Square, Trash2, Undo2 } from 'lucide-react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Check, Download, Link, Music2, Redo2, Square, Trash2, Undo2 } from 'lucide-react'
 import { drawStars, saveSky, skyLink, type Point } from './constellation'
 import type { SkySound } from './sound'
 
@@ -12,7 +12,13 @@ type Props = {
   enable: () => Promise<boolean>
 }
 export function Editor({ initial, remember, sound, audible, enable }: Props) {
-  const [{ points, title }, setDrawing] = useState(initial)
+  // Even a shared or resumed drawing can be taken apart one star at a time.
+  const [frames, setFrames] = useState(() =>
+    Array.from({ length: initial.points.length + 1 }, (_, i) => initial.points.slice(0, i)),
+  )
+  const [index, setIndex] = useState(initial.points.length)
+  const points = frames[index]
+  const [title, setTitle] = useState(initial.title)
   const [cursor, setCursor] = useState<Point>()
   const [active, setActive] = useState(-1)
   const [copied, setCopied] = useState(false)
@@ -58,17 +64,46 @@ export function Editor({ initial, remember, sound, audible, enable }: Props) {
     return () => clearTimeout(id)
   }, [active, audible, points, sound])
 
-  function change(next: Drawing) {
-    setActive(-1)
-    setDrawing(next)
+  function changed(next: Drawing) {
+    if (next.points !== points) setActive(-1)
     if (next.points.length) remember(next)
     setCopied(false)
     setFallback('')
     setError('')
   }
+  function edit(next: Point[]) {
+    // Drop any redo branch and keep the last 36 edits, including Clear.
+    const recent = frames.slice(Math.max(0, index - 35), index + 1)
+    setFrames([...recent, next])
+    setIndex(recent.length)
+    changed({ points: next, title })
+  }
+  function step(direction: -1 | 1) {
+    const next = index + direction
+    if (!frames[next]) return
+    setIndex(next)
+    changed({ points: frames[next], title })
+  }
+  const shortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      event.target instanceof HTMLInputElement ||
+      event.isComposing ||
+      event.altKey ||
+      !(event.ctrlKey || event.metaKey)
+    )
+      return
+    const key = event.key.toLowerCase()
+    if (key !== 'z' && key !== 'y') return
+    event.preventDefault()
+    step(key === 'y' || event.shiftKey ? 1 : -1)
+  })
+  useEffect(() => {
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [])
   function add(point: Point) {
     if (full) return
-    change({ points: [...points, point], title })
+    edit([...points, point])
     sound.note(point.y)
   }
   function key(event: React.KeyboardEvent) {
@@ -131,10 +166,17 @@ export function Editor({ initial, remember, sound, audible, enable }: Props) {
         </div>
         <div className="edits">
           <span role="status">{full ? 'Sky full' : points.length + ' / 36 stars'}</span>
-          <button disabled={empty} onClick={() => change({ points: points.slice(0, -1), title })}>
+          <button aria-keyshortcuts="Control+z Meta+z" disabled={index === 0} onClick={() => step(-1)}>
             <Undo2 /> Undo
           </button>
-          <button disabled={empty} onClick={() => change({ points: [], title })}>
+          <button
+            aria-keyshortcuts="Control+Shift+z Meta+Shift+z Control+y"
+            disabled={index === frames.length - 1}
+            onClick={() => step(1)}
+          >
+            <Redo2 /> Redo
+          </button>
+          <button disabled={empty} onClick={() => edit([])}>
             <Trash2 /> Clear
           </button>
         </div>
@@ -146,7 +188,10 @@ export function Editor({ initial, remember, sound, audible, enable }: Props) {
             maxLength={30}
             placeholder="My constellation"
             value={title}
-            onChange={(e) => change({ points, title: e.currentTarget.value })}
+            onChange={(e) => {
+              setTitle(e.currentTarget.value)
+              changed({ points, title: e.currentTarget.value })
+            }}
           />
         </label>
         <button

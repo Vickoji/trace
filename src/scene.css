@@ -22,28 +22,49 @@
 .change-scene[aria-busy='true'] {
   cursor: wait;
 }
-@media (max-width: 900px) {
+.mast .pill .contact-icon {
+  display: none;
+}
+@media (min-width: 801px) and (max-width: 1220px) {
+  .mast .desktop-nav {
+    position: static;
+    transform: none;
+    gap: clamp(14px, 1.9vw, 24px);
+  }
   .nav-actions {
-    gap: 9px;
+    gap: 8px;
   }
   .mast .pill {
     font-size: 13px;
-    padding: 0 1em;
-  }
-  .desktop-nav {
-    gap: 17px;
-    left: 47%;
+    padding-inline: 1em;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 422px) {
   .nav-actions {
     gap: 5px;
+  }
+  .mast .menu-toggle {
+    margin-left: 0;
   }
   .mast .pill svg {
     display: none;
   }
+}
+@media (max-width: 382px) {
+  .mast .pill {
+    width: 40px;
+    padding: 0;
+  }
   .brand {
     font-size: 20px;
+  }
+  .mast .pill span {
+    display: none;
+  }
+  .mast .pill .contact-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

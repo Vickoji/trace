@@ -408,6 +408,7 @@ dialog.card p {
   white-space: nowrap;
 }
 .edits {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -614,5 +615,19 @@ input::placeholder {
   .editor p {
     margin: 0.35em 0 0.65em;
     font-size: 15px;
+  }
+}
+
+@container (max-width: 475px) {
+  .edits button {
+    padding-inline: 0.7em;
+  }
+  .edits button svg {
+    display: none;
+  }
+}
+@container (max-width: 310px) {
+  .edits button {
+    padding-inline: 0.5em;
   }
 }
