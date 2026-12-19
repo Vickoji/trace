@@ -35,7 +35,7 @@ export default defineConfig({
   build: {
     license: { fileName: notices },
     rolldownOptions: {
-      input: { portfolio: 'index.html', sky: 'sky/index.html' },
+      input: { portfolio: 'index.html', sky: 'sky/index.html', overview: 'overview/index.html' },
       output: {
         codeSplitting: {
           groups: [{ name: 'gsap', test: /node_modules[\\/]gsap[\\/]/ }],

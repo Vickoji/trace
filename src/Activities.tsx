@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ActivityLinks, Panel } from './Panel'
 import { useTravel } from './travel'
 
@@ -15,7 +15,15 @@ export const experiments = {
   },
 }
 
-export function Activity({ name, dismiss }: { name: keyof typeof experiments; dismiss: () => void }) {
+type ActivityProps = {
+  name: keyof typeof experiments
+  dismiss: () => void
+  shared?: string
+  daily?: boolean
+}
+
+export function Activity({ name, dismiss, shared, daily = false }: ActivityProps) {
+  const [showDaily, setShowDaily] = useState(daily)
   const { collect } = useTravel()
   const { View, title, source } = experiments[name]
   return (
@@ -27,9 +35,14 @@ export function Activity({ name, dismiss }: { name: keyof typeof experiments; di
           </p>
         }
       >
-        <View onDiscover={() => collect(name)} />
+        <View
+          onDiscover={() => collect(name)}
+          shared={shared}
+          daily={daily}
+          onDailyChange={setShowDaily}
+        />
       </Suspense>
-      <ActivityLinks id={name} source={source} />
+      {name !== 'loop' && <ActivityLinks id={showDaily ? 'daily' : name} source={source} />}
     </Panel>
   )
 }

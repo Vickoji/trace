@@ -189,7 +189,8 @@ function cursorEffects() {
 // Restore the section URL so reloading after closing a panel returns to its chapter.
 function visitActivity() {
   if (!location.hash || document.querySelector('dialog[open]')) return
-  const target = location.hash.startsWith('#resources/') ? 'resources' : location.hash.slice(1)
+  const fragment = location.hash.slice(1)
+  const target = fragment === 'daily' ? 'puzzle' : fragment.split('/', 1)[0]
   const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-activity]')
   const button = Array.from(buttons).find((item) => item.dataset.activity === target)
   if (!button) return

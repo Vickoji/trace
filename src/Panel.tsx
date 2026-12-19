@@ -43,7 +43,7 @@ export function Panel({
   )
 }
 
-export function CopyLink({ id }: { id: string }) {
+export function CopyLink({ id, label = 'Copy link' }: { id: string; label?: string }) {
   const [result, setResult] = useState('')
   async function copy() {
     const url = new URL('#' + id, location.origin + location.pathname)
@@ -59,7 +59,7 @@ export function CopyLink({ id }: { id: string }) {
     <>
       <button className="activity-source" onClick={copy}>
         {copied ? <Check size={18} /> : <Link2 size={18} />}
-        {copied ? result : 'Copy link'}
+        {copied ? result : label}
       </button>
       <p aria-live="polite" className={copied || !result ? 'sr-only' : 'activity-url'}>
         {result}
@@ -68,7 +68,7 @@ export function CopyLink({ id }: { id: string }) {
   )
 }
 
-export function ActivityLinks({ id, source }: { id: string; source: string }) {
+export function ActivityLinks({ id, source, label }: { id: string; source: string; label?: string }) {
   return (
     <div className="activity-links">
       <a
@@ -79,7 +79,7 @@ export function ActivityLinks({ id, source }: { id: string; source: string }) {
       >
         <CodeXml size={18} /> View source
       </a>
-      <CopyLink id={id} />
+      <CopyLink key={id} id={id} label={label} />
     </div>
   )
 }

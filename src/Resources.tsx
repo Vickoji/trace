@@ -73,12 +73,17 @@ export function ResourceLibrary() {
   const [query, setQuery] = useState('')
   const [saved, save] = useSavedNames('trace.resources', names)
   const [onlySaved, setOnlySaved] = useState(false)
-  const words = query.trim().toLowerCase().split(/\s+/)
+  const term = query.trim().toLowerCase()
+  const words = term.split(/\s+/)
   const matches = entries.filter((item) => {
     if (onlySaved && !saved.includes(item.name)) return false
     const text = [item.name, item.category, item.terms, item.detail].join(' ').toLowerCase()
     return words.every((word) => text.includes(word))
   })
+
+  // A link for Supabase should show the database client before Supabase Auth.
+  const exact = matches.findIndex((item) => item.name.toLowerCase() === term)
+  if (exact > 0) matches.unshift(...matches.splice(exact, 1))
 
   function toggle(name: string) {
     const adding = !saved.includes(name)

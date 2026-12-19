@@ -146,7 +146,13 @@ type LabName = (typeof menu)[number]['id']
 
 export function Lab() {
   const [selection, setSelection] = useState(0)
-  const [playing, open] = useState<LabName>()
+  const [playing, setPlaying] = useState<{ name: LabName; shared?: string }>()
+  function open(name: LabName) {
+    // Read a shared score before the router returns the URL to the lab.
+    const shared =
+      name === 'loop' && location.hash.startsWith('#loop/') ? location.hash.slice(6) : undefined
+    setPlaying({ name, shared })
+  }
   const active = menu[selection].id
   const current = experiments[active].title
   const step = (n: number) => setSelection((index) => (index + n + menu.length) % menu.length)
@@ -213,7 +219,7 @@ export function Lab() {
           </div>
         </div>
       </div>
-      {playing && <Activity name={playing} dismiss={() => open(undefined)} />}
+      {playing && <Activity {...playing} dismiss={() => setPlaying(undefined)} />}
     </section>
   )
 }

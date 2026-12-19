@@ -69,6 +69,7 @@
   box-shadow: 0 3px 12px #01162729;
 }
 .puzzle-picture button {
+  scroll-margin-top: 100px;
   position: relative;
   background-size: 300% 300%;
   border: 1px solid var(--paper);
@@ -129,8 +130,61 @@
     gap: 5px;
   }
 }
-@container (max-width: 320px) {
+.daily-strip,
+.daily-strip span,
+.daily-solved {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.daily-strip {
+  gap: 16px;
+  margin-top: 14px;
+  padding: 9px 14px;
+  background: #ffdf92;
+  color: var(--ink);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.daily-strip span:not(:first-child) {
+  white-space: nowrap;
+}
+.daily-strip span:first-child {
+  margin-right: auto;
+}
+.daily-solved {
+  gap: 10px;
+  font-weight: 600;
+}
+.daily-solved svg {
+  fill: var(--gold);
+  color: var(--ink);
+  filter: drop-shadow(0 0 1px var(--gold));
+}
+.daily-solved span:last-child {
+  margin-left: auto;
+}
+.daily-unsaved {
+  font-size: 14px;
+  margin-top: 10px;
+}
+@container (max-width: 380px) {
   .puzzle-scenes button svg {
+    display: none;
+  }
+  .daily-strip {
+    font-size: 13px;
+    gap: 8px;
+    padding: 9px;
+  }
+  .daily-solved .script {
+    font-size: 25px;
+  }
+}
+@container (max-width: 285px) {
+  .daily-strip svg {
     display: none;
   }
 }

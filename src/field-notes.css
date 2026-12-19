@@ -1,5 +1,11 @@
-.notes-trigger {
+.about-links {
   margin-top: clamp(24px, 2.8vw, 48px);
+  display: flex;
+  gap: 4px clamp(18px, 2.2vw, 40px);
+  flex-wrap: wrap;
+}
+.notes-trigger,
+.overview-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -12,10 +18,10 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
-.notes-trigger svg {
+.about-links svg {
   transition: transform 0.25s ease;
 }
-.notes-trigger:hover svg {
+.about-links :is(button, a):hover svg {
   transform: rotate(-14deg);
 }
 dialog.field-notes[open] {

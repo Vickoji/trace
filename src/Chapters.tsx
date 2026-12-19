@@ -10,6 +10,7 @@ import {
   CaseSensitive,
   Database,
   Download,
+  FileText,
   Lightbulb,
   Link2,
   PenTool,
@@ -55,7 +56,13 @@ export function About({ night }: { night: boolean }) {
             {line}
           </p>
         ))}
-        <FieldNotes />
+        <div className="about-links">
+          <FieldNotes />
+          <a className="overview-link" href="./overview/">
+            <FileText size={20} />
+            Portfolio overview
+          </a>
+        </div>
       </div>
     </section>
   )
@@ -246,9 +253,13 @@ export function Contact({ night }: { night: boolean }) {
               LinkedIn <ArrowUpRight />
             </a>
           )}
-          {profile.resume && (
+          {profile.resume ? (
             <a href={profile.resume} download>
               Résumé <Download />
+            </a>
+          ) : (
+            <a className="copy-site" href="./vickoji-portfolio.pdf" download>
+              <Download size={19} /> Portfolio PDF
             </a>
           )}
         </div>

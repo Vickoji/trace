@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { downloadBlob } from './download'
 import { encodeWave } from './wave'
+import { ActivityLinks } from './Panel'
 import { Download, Eraser, Play, RotateCcw, Shuffle, Square, Undo2 } from 'lucide-react'
 import './loop-lab.css'
 
@@ -15,6 +16,32 @@ const notes = [
 type Instrument = 'Harp' | 'Chimes' | 'Marimba'
 const instruments: Instrument[] = ['Harp', 'Chimes', 'Marimba']
 type Loop = { pattern: string[]; bpm: number; instrument: Instrument }
+
+// Each of the eight base-32 digits stores one bit per row, from A to C.
+function encodeLoop({ instrument, bpm, pattern }: Loop) {
+  const steps = pattern.map((chord) =>
+    notes
+      .reduce((bits, [note], row) => (chord.includes(note) ? bits | (1 << row) : bits), 0)
+      .toString(32),
+  )
+  return [instrument.toLowerCase(), bpm, steps.join('')].join('-')
+}
+
+function readLoop(text: string) {
+  const match = /^([a-z]{1,12})-([1-9]\d{1,2})-([0-9a-v]{8})$/.exec(text)
+  if (!match) return
+  const instrument = instruments.find((name) => name.toLowerCase() === match[1])
+  const bpm = Number(match[2])
+  if (!instrument || bpm < 60 || bpm > 160) return
+  const pattern = Array.from(match[3], (digit) => {
+    const bits = parseInt(digit, 32)
+    return notes
+      .filter((_, row) => bits & (1 << row))
+      .map(([note]) => note)
+      .join('')
+  })
+  return { title: 'Shared loop', instrument, bpm, pattern }
+}
 
 // Each string is one eighth note. Letters in the same column sound together.
 const starters: (Loop & { title: string })[] = [
@@ -40,8 +67,8 @@ const starters: (Loop & { title: string })[] = [
 ]
 
 const key = 'trace.loop'
-function loadStudio() {
-  const loops: Loop[] = [...starters]
+function loadStudio(songs: Loop[]) {
+  const loops = [...songs]
   let selected = 0
   let local = true
   try {
@@ -75,6 +102,7 @@ function loadStudio() {
   } catch {
     local = false
   }
+  if (songs.length > starters.length) selected = starters.length
   return { loops, selected, local }
 }
 
@@ -130,11 +158,16 @@ function Ridge() {
   )
 }
 
-export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
-  const [{ loops, selected, local }, setStudio] = useState(loadStudio)
+export default function LoopLab({ onDiscover, shared }: { onDiscover: () => void; shared?: string }) {
+  const [songs] = useState(() => {
+    const incoming = readLoop(shared ?? '')
+    return incoming ? [...starters, incoming] : starters
+  })
+  const [{ loops, selected, local }, setStudio] = useState(() => loadStudio(songs))
+  const temporary = selected === starters.length
   const loop = loops[selected]
   const { pattern, bpm, instrument } = loop
-  const [histories, setHistories] = useState<Loop[][]>(() => starters.map(() => []))
+  const [histories, setHistories] = useState<Loop[][]>(() => songs.map(() => []))
   const history = histories[selected]
   const tempoStart = useRef<Loop | null>(null)
   const [audio, setAudio] = useState<AudioContext | null>(null)
@@ -144,18 +177,23 @@ export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
   const empty = !pattern.some(Boolean)
+  const encoded = encodeLoop(loop)
 
   // Switching melodies preserves each slot, including edits made when storage is blocked.
   function save(index: number, edit?: Loop) {
-    const title = starters[index].title
     const updated = [...loops]
     if (edit) updated[index] = edit
-    let stored = true
-    try {
-      if (edit) localStorage.setItem(key + '.' + title, JSON.stringify(edit))
-      localStorage.setItem(key, title)
-    } catch {
-      stored = false
+    // The extra slot is a temporary copy. Even selecting it leaves the last local choice intact.
+    const title = starters[index]?.title
+    let stored = false
+    if (title) {
+      try {
+        if (edit) localStorage.setItem(key + '.' + title, JSON.stringify(edit))
+        localStorage.setItem(key, title)
+        stored = true
+      } catch {
+        // Continue editing in memory.
+      }
     }
     if (!updated[index].pattern.some(Boolean)) stop()
     setStudio({ loops: updated, selected: index, local: stored })
@@ -266,14 +304,21 @@ export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
     edit({ ...loop, pattern: next })
   }
 
-  return (
+  const studio = (
     <div className="loop-lab">
-      <p>Tap a square to add a star. Stack stars in a column to play a chord.</p>
+      {shared !== undefined && songs.length === starters.length && (
+        <p role="status">This melody link is invalid. Your saved loops are unchanged.</p>
+      )}
+      <p>
+        {temporary
+          ? 'Tap a square to edit this shared loop. Copy a new link to keep your changes.'
+          : 'Tap a square to add a star. Stack stars in a column to play a chord.'}
+      </p>
       <div className="loop-sounds">
         <label>
           Melody
           <select value={selected} onChange={(event) => save(Number(event.target.value))}>
-            {starters.map(({ title }, index) => (
+            {songs.map(({ title }, index) => (
               <option key={title} value={index}>
                 {title}
               </option>
@@ -353,7 +398,7 @@ export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
           {audio ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
           {audio ? 'Stop loop' : 'Play loop'}
         </button>
-        <button onClick={() => save((selected + 1) % starters.length)}>
+        <button onClick={() => save((selected + 1) % songs.length)}>
           <Shuffle /> Remix
         </button>
         <button disabled={empty} onClick={() => edit({ ...loop, pattern: pattern.map(() => '') })}>
@@ -393,7 +438,7 @@ export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
         <p aria-live="polite">
           {Number((240 / bpm).toFixed(2))} seconds per loop
           <br />
-          {local ? 'Saved on this device' : 'In this session only'}
+          {local && !temporary ? 'Saved on this device' : 'In this session only'}
         </p>
         <button
           disabled={!history.length}
@@ -405,11 +450,17 @@ export default function LoopLab({ onDiscover }: { onDiscover: () => void }) {
           <Undo2 />
           Undo
         </button>
-        <button onClick={() => edit(starters[selected])}>
+        <button onClick={() => edit(songs[selected])}>
           <RotateCcw />
           Reset
         </button>
       </div>
     </div>
+  )
+  return (
+    <>
+      {studio}
+      <ActivityLinks source="LoopLab.tsx" id={'loop/' + encoded} label="Copy melody link" />
+    </>
   )
 }

@@ -9,7 +9,7 @@ import './playground.css'
 const FlightGame = lazy(() => import('./FlightGame'))
 
 export function Playground({ night }: { night: boolean }) {
-  const [game, setGame] = useState<'flight' | 'pairs' | 'puzzle' | 'help'>()
+  const [game, setGame] = useState<'flight' | 'pairs' | 'puzzle' | 'daily' | 'help'>()
   const artwork = night ? scenery.night.coast : scenery.day.coast
   const dismiss = () => setGame(undefined)
   return (
@@ -44,7 +44,11 @@ export function Playground({ night }: { night: boolean }) {
           <button data-activity="pairs" aria-haspopup="dialog" onClick={() => setGame('pairs')}>
             <Layers /> Memory pairs
           </button>
-          <button data-activity="puzzle" aria-haspopup="dialog" onClick={() => setGame('puzzle')}>
+          <button
+            data-activity="puzzle"
+            aria-haspopup="dialog"
+            onClick={() => setGame(location.hash === '#daily' ? 'daily' : 'puzzle')}
+          >
             <Puzzle /> Scene puzzle
           </button>
         </div>
@@ -90,12 +94,15 @@ export function Playground({ night }: { night: boolean }) {
             </h4>
             <p>
               Select two tiles to swap their places. Use Preview for a peek at the finished scene. You
-              can move between cards or tiles with the arrow keys and select with Space.
+              can move between cards or tiles with the arrow keys and select with Space. Pick Daily to
+              try today's board in the fewest possible swaps.
             </p>
           </div>
         </Panel>
       )}
-      {game && game !== 'flight' && game !== 'help' && <Activity name={game} dismiss={dismiss} />}
+      {game && game !== 'flight' && game !== 'help' && (
+        <Activity name={game === 'daily' ? 'puzzle' : game} daily={game === 'daily'} dismiss={dismiss} />
+      )}
     </section>
   )
 }

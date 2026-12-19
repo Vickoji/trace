@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { Eye, Mountain, Shuffle, TrainFront, Waves } from 'lucide-react'
+import { CalendarDays, Eye, Mountain, RotateCcw, Shuffle, TrainFront, Trophy, Waves } from 'lucide-react'
 import { useReducedMotion } from './preference'
 import { scenery } from './scene'
+import { dailyPuzzle, localDay, saveDaily, shuffle, type Round } from './dailyPuzzle'
 import './scene-puzzle.css'
 
 const scenes = [
@@ -10,35 +11,57 @@ const scenes = [
   { name: 'Coast', key: 'coast', Icon: Waves, description: 'A lighthouse overlooking the sea' },
 ] as const
 
-function shuffle() {
-  const tiles = Array.from({ length: 9 }, (_, i) => i)
-  for (let i = tiles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[tiles[i], tiles[j]] = [tiles[j], tiles[i]]
-  }
-  if (tiles.every((tile, i) => tile === i)) tiles.reverse()
-  return { tiles, moves: 0 }
+const choices = [...scenes, { name: 'Daily', Icon: CalendarDays }]
+const dailyIndex = scenes.length
+const dailyArt = [
+  [scenery.day.train, 'Valley line', scenes[0].description],
+  [scenery.night.coast, 'Beacon', scenes[2].description],
+  [scenery.day.desk, 'Study', 'A sunlit desk overlooking the valley'],
+  [scenery.night.wide, 'Moonrise', scenes[1].description],
+  [scenery.day.coast, 'Seaside', scenes[2].description],
+  [scenery.night.train, 'Night train', scenes[0].description],
+  [scenery.day.wide, 'Meadow', scenes[1].description],
+  [scenery.night.desk, 'After hours', 'A desk overlooking the valley at night'],
+]
+
+type Props = {
+  onDiscover: () => void
+  daily?: boolean
+  onDailyChange?: (active: boolean) => void
 }
 
-export default function ScenePuzzle({ onDiscover }: { onDiscover: () => void }) {
-  const [scene, setScene] = useState(0)
-  const [rounds, setRounds] = useState(() => scenes.map(shuffle))
+export default function ScenePuzzle({ onDiscover, daily, onDailyChange }: Props) {
+  const [scene, setScene] = useState(daily ? dailyIndex : 0)
+  const [rounds, setRounds] = useState(() => scenes.map(() => shuffle()))
+  const [challenge, setChallenge] = useState(() => dailyPuzzle(localDay()))
+  const isDaily = scene === dailyIndex
   const [selected, setSelected] = useState<number>()
   const [preview, setPreview] = useState(false)
   const board = useRef<HTMLDivElement>(null)
   const replay = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
   const views = document.documentElement.dataset.scene === 'night' ? scenery.night : scenery.day
-  const { key, description } = scenes[scene]
-  const src = views[key]
-  const { tiles, moves } = rounds[scene]
+  const [image, title, alt] = dailyArt.at(challenge.day % dailyArt.length)!
+  const src = isDaily ? image : views[scenes[scene].key]
+  const description = isDaily ? alt : scenes[scene].description
+  const { tiles, moves } = isDaily ? challenge.round : rounds[scene]
   const placed = tiles.filter((tile, i) => tile === i).length
   const solved = placed === tiles.length
 
-  function changeRound(round: ReturnType<typeof shuffle>) {
-    setRounds(rounds.map((previous, i) => (i === scene ? round : previous)))
+  function changeRound(round: Round) {
+    if (isDaily) setChallenge(saveDaily(challenge, round))
+    else setRounds(rounds.map((previous, i) => (i === scene ? round : previous)))
     setSelected(undefined)
     setPreview(false)
+  }
+
+  function restart() {
+    const day = localDay()
+    if (isDaily && day !== challenge.day) {
+      setChallenge(dailyPuzzle(day))
+      setSelected(undefined)
+      setPreview(false)
+    } else changeRound(isDaily ? challenge.start : shuffle())
   }
 
   function pick(i: number) {
@@ -72,11 +95,15 @@ export default function ScenePuzzle({ onDiscover }: { onDiscover: () => void }) 
   return (
     <div className="scene-puzzle">
       <div className="puzzle-scenes" role="group" aria-label="Choose a puzzle">
-        {scenes.map(({ name, Icon }, index) => (
+        {choices.map(({ name, Icon }, index) => (
           <button
             key={name}
             aria-pressed={scene === index}
             onClick={() => {
+              const nextDaily = index === dailyIndex
+              const day = localDay()
+              if (nextDaily && challenge.day !== day) setChallenge(dailyPuzzle(day))
+              onDailyChange?.(nextDaily)
               setScene(index)
               setSelected(undefined)
               setPreview(false)
@@ -87,11 +114,35 @@ export default function ScenePuzzle({ onDiscover }: { onDiscover: () => void }) 
           </button>
         ))}
       </div>
+      {isDaily && (
+        <div className="daily-strip">
+          <span>
+            {challenge.label} · {title}
+          </span>
+          <span>Par {challenge.par}</span>
+          {challenge.best && (
+            <span>
+              <Trophy aria-hidden="true" size={15} />
+              Best {challenge.best}
+            </span>
+          )}
+        </div>
+      )}
       <p className="puzzle-hint" role="status">
-        {solved ? (
+        {solved && isDaily ? (
+          <span className="daily-solved">
+            <Trophy aria-hidden="true" size={22} />
+            <span className="script">
+              {moves === challenge.par ? 'Perfect solve!' : 'Scene restored!'}
+            </span>
+            <span>{moves} swaps</span>
+          </span>
+        ) : solved ? (
           <span className="script">Scene restored!</span>
         ) : preview ? (
           'Select Preview again to return to the tiles.'
+        ) : isDaily && selected === undefined && moves === 0 ? (
+          'Swap two tiles at a time. Can you finish in ' + challenge.par + ' swaps?'
         ) : selected === undefined ? (
           'Pick two tiles to swap them and restore the scene.'
         ) : (
@@ -131,17 +182,29 @@ export default function ScenePuzzle({ onDiscover }: { onDiscover: () => void }) 
       )}
       <div className="puzzle-footer">
         <span aria-live="polite">
-          {placed} / 9 placed · {moves} {moves === 1 ? 'swap' : 'swaps'}
+          {isDaily && solved
+            ? 'New puzzle every day'
+            : `${placed} / 9 placed · ${moves} ${moves === 1 ? 'swap' : 'swaps'}`}
         </span>
         <button aria-pressed={preview} disabled={solved} onClick={() => setPreview(!preview)}>
           <Eye aria-hidden="true" size={18} />
           Preview
         </button>
-        <button ref={replay} onClick={() => changeRound(shuffle())}>
-          <Shuffle aria-hidden="true" size={17} />
-          Shuffle
+        <button ref={replay} onClick={restart}>
+          {isDaily ? (
+            <>
+              <RotateCcw aria-hidden="true" size={17} /> Restart
+            </>
+          ) : (
+            <>
+              <Shuffle aria-hidden="true" size={17} /> Shuffle
+            </>
+          )}
         </button>
       </div>
+      {isDaily && !challenge.local && (
+        <p className="daily-unsaved">Progress is only available while this puzzle is open.</p>
+      )}
     </div>
   )
 }

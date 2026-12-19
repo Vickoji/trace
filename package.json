@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vite",
+    "pdf": "node scripts/portfolio-pdf.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "npm run build && playwright test"
